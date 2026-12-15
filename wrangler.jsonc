@@ -1,0 +1,10 @@
+{
+  "name": "watchish",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  // Sayfa (public/) doğrudan sunulur; yalnızca /api ve /video istekleri Worker'a girer
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/video/*", "/captions/*"] },
+  // Kaynak kimlikleri yazılmadı: ilk "wrangler deploy" sırasında Cloudflare bunları senin hesabında oluşturur
+  "r2_buckets": [{ "binding": "VIDEOS", "bucket_name": "watchish-videos" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "watchish" }]
+}

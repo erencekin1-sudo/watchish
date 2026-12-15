@@ -1,0 +1,16 @@
+node_modules
+.wrangler
+.dev.vars
+.DS_Store
+*.mp4
+*.mov
+*.m4a
+*.wav
+*.vtt
+*.srt
+transcript*
+quiz-cikti/
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/round1.json
+.impeccable/hook.cache.json
