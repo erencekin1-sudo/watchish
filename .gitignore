@@ -14,3 +14,4 @@ quiz-cikti/
 .impeccable/mocks/
 .impeccable/round1.json
 .impeccable/hook.cache.json
+*.zip
