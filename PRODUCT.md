@@ -1,7 +1,5 @@
 # Product
 
-<!-- impeccable:product-schema 1 -->
-
 ## Platform
 
 web
@@ -31,11 +29,12 @@ Edpuzzle'a kişisel bir alternatif: öğretmenin kendi bilgisayarından yükledi
 - Video tarayıcının kendi `<video>` oynatıcısıyla oynar; soru ekranı videonun üstünde açılır.
 - iPhone'da video kendi tam ekranına geçerse sorular görünmez; bilinen sınır.
 - Öğrenci doğru cevapları görmez; cevaplar sunucuda kontrol edilir (bu davranış korunmalı).
+- Tekrar dinle: soru başına 3 hak, sunucuda sayılır. 3. dinlemeden sonra doğru şık açılır ve soru "ilk denemede doğru" sayılmaz.
 - Öğrenci adı doğrulanmaz.
 
 ## Brand Commitments
 
-Yalnızca "Watchish" adı bağlayıcı. Logo, renk ya da başka bir görsel kimlik yok; görünüm serbest.
+Ad "Watchish". Görünüm Learnish paletini kullanır (ayrıntılar `DESIGN.md`'de). Logo yoktur, marka işareti kömür bir hap ve kırmızı bir daireden oluşur.
 
 ## Evidence on Hand
 
