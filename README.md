@@ -10,6 +10,8 @@ Cloudflare üzerinde çalışır: **Worker** (sunucu) + **R2** (video deposu) + 
 | `src/worker.js` | Sunucu: `/api`, `/video` ve `/captions` istekleri, R2 ve D1 erişimi |
 | `public/` | Tek sayfalık arayüz (`index.html`) ve yazı tipleri (`fonts/`) |
 | `wrangler.jsonc` | Cloudflare ayarı: Worker, R2 kovası (`VIDEOS`), D1 veritabanı (`DB`) |
+| `.impeccable/` | Tasarım denetim aracının ayarı ve özetleri |
+| `content/` | Quiz içeriğini hazırlatmak için Antigravity istemleri |
 | `PRODUCT.md` | Ürünün kimin için ve nasıl çalıştığı |
 | `DESIGN.md` | Görsel tasarım sistemi (Learnish teması) |
 
@@ -44,6 +46,7 @@ Yerel öğretmen şifresi `.dev.vars` dosyasındadır. Yerel veri `.wrangler/` k
 ## Sınırlar
 
 - Video en fazla yaklaşık 1,6 GB; yükleme tarayıcı sekmesi açıkken sürer, yarıda kesilirse baştan başlar.
+- Altyazı dosyası (.vtt) isteğe bağlı olarak quiz'e eklenebilir (`/api/captions`); metin sunucuda saklanır, quiz listesinde dönmez.
 - Öğrenci adı doğrulanmaz.
 - Şifre denemelerine sınır yoktur; uzun rastgele şifre kullan.
 - iPhone'da video kendi tam ekranında açılırsa sorular görünmez; "Tam ekran" düğmesi iPhone'da çalışmayabilir.

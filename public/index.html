@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eeebe3">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23ca0013'/%3E%3Cpath d='M12 9l11 7-11 7z' fill='%23eeebe3'/%3E%3C/svg%3E">
+<title>Watchish</title>
+<style>
+  @font-face { font-family:"Nunito"; font-style:normal; font-weight:200 1000; font-display:swap; src:url("/fonts/nunito-latin-ext.woff2") format("woff2");
+    unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face { font-family:"Nunito"; font-style:normal; font-weight:200 1000; font-display:swap; src:url("/fonts/nunito-latin.woff2") format("woff2");
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
+  :root {
+    /* Learnish paleti: kömür #171e19, kırmızı #ca0013, kağıt #eeebe3, ada çayı #b7c6c2 */
+    --ink:#171e19; --ink2:#47524c; --ground:#eeebe3; --sage:#b7c6c2; --sage-soft:#dfe5df; --brand:#ca0013; --brand-dark:#a8000f;
+    --line:#cdd5cd; --card:#fff; --paper-2:#f7f5f0;
+    --ok:#008744; --ok-bg:#e2f3ea; --bad:#b91c1c; --bad-bg:#fdecec; --danger:#b91c1c;
+    --shadow:0 10px 30px -6px rgba(23,30,25,.10);
+    --shadow-lg:0 20px 50px -12px rgba(23,30,25,.16);
+    --shadow-red:0 10px 22px -8px rgba(23,30,25,.38);
+    --shadow-dock:0 20px 40px -8px rgba(23,30,25,.30);
+    --ease:cubic-bezier(.16,1,.3,1);
+  }
+  /* Ünite renkleri: her soru döngüyle kendi rengini alır; --on metin rengidir */
+  .u0, .card.u0 { --u:#0284c7; --on:#ffffff; --u-tint:#dcf0fa; }
+  .u1, .card.u1 { --u:#d97706; --on:#171e19; --u-tint:#fbe9cc; }
+  .u2, .card.u2 { --u:#7e22ce; --on:#ffffff; --u-tint:#eddffb; }
+  .u3, .card.u3 { --u:#be185d; --on:#ffffff; --u-tint:#fadfeb; }
+  .u4, .card.u4 { --u:#4f6f68; --on:#ffffff; --u-tint:#dfe8e5; }
+
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; min-height:100dvh; background:var(--ground); color:var(--ink); font-family:"Nunito",system-ui,sans-serif; font-size:17px; line-height:1.45; caret-color:var(--brand); accent-color:var(--brand); scrollbar-color:var(--sage) transparent; scrollbar-width:thin; }
+  ::selection { background:var(--brand); color:#fff; }
+  :focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+  #tools :focus-visible { outline-color:#fff; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .ic { width:1.3em; height:1.3em; flex:none; fill:none; stroke:currentColor; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+  .wrap { width:min(792px,100%); margin:0 auto; padding:0 16px; }
+
+  /* ---- Kabuk: ultramarin başlık bandı ---- */
+  body.teacher .wrap { width:min(1080px,100%); }
+  #units, #status, #play { max-width:760px; }
+  /* Öğretmen soru yazarken video yanında sabit kalır: kaydırmadan saniye alıp soru yazılır */
+  @media (min-width:1000px) {
+    body.teacher:has(#editor:not([hidden])) .wrap { width:min(1320px,100%); }
+    body.teacher:has(#editor:not([hidden])) main { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); column-gap:24px; align-items:start; }
+    body.teacher:has(#editor:not([hidden])) main > * { grid-column:1 / -1; }
+    body.teacher:has(#editor:not([hidden])) main > #left { grid-column:1; grid-row:1 / span 6; position:sticky; top:12px; max-height:calc(100dvh - 24px); overflow:auto; padding:4px; margin:-4px; }
+    body.teacher:has(#editor:not([hidden])) main > #editor { grid-column:2; grid-row:1; }
+    body.teacher:has(#editor:not([hidden])) #units, body.teacher:has(#editor:not([hidden])) #status, body.teacher:has(#editor:not([hidden])) #play { max-width:none; }
+  }
+  .top { padding:16px 0 8px; }
+  .top .wrap { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; }
+  .brand { display:flex; align-items:center; gap:10px; padding:6px 18px 6px 6px; border-radius:999px; background:var(--ink); color:var(--ground); font-weight:900; font-size:19px; letter-spacing:.2px; box-shadow:var(--shadow); }
+  .brand svg { width:36px; height:36px; }
+  #qt { flex-basis:100%; margin:14px 0 0; font-size:clamp(30px,8.4vw,48px); font-weight:900; line-height:1.04; letter-spacing:-.022em; text-wrap:balance; color:var(--ink); animation:rise .6s var(--ease) both; }
+  #qt:empty { display:none; }
+  #qmeta { margin:2px 0 0; padding:4px 14px; width:fit-content; border-radius:999px; background:var(--sage-soft); font-size:14px; font-weight:800; color:var(--ink2); font-variant-numeric:tabular-nums; }
+  #qmeta:empty { display:none; }
+  #tools { margin-left:auto; display:flex; gap:4px; padding:5px; border-radius:999px; background:var(--ink); box-shadow:var(--shadow-dock); }
+  #tools[hidden] { display:none; }
+  /* Telefonda öğretmen araçları başparmak bölgesinde yüzen dock olur */
+  @media (max-width:719px) { #tools { position:fixed; left:14px; right:14px; bottom:max(14px,env(safe-area-inset-bottom)); z-index:30; justify-content:space-between; } .tb { flex:1 1 0; justify-content:center; padding:0 8px; } body.teacher { padding-bottom:92px; } }
+  .tb { min-height:44px; padding:0 16px; border-radius:999px; border:0; background:transparent; color:var(--ground); font:inherit; font-weight:800; font-size:15px; display:inline-flex; align-items:center; gap:8px; cursor:pointer; transition:background .15s; }
+  .tb:hover { background:rgba(255,255,255,.12); }
+  .tb[aria-pressed="true"] { background:var(--brand); color:#fff; }
+
+  /* ---- Ünite sekmeleri ---- */
+  #units { list-style:none; margin:0; padding:22px 0 4px; display:flex; gap:9px; }
+  #units:empty { display:none; }
+  .tab { flex:1 1 0; min-width:34px; max-width:96px; height:50px; border-radius:18px; display:grid; place-items:center; font-weight:900; font-size:19px; background:#fff; color:var(--ink); box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--u) 45%, #fff); transition:background .25s var(--ease), box-shadow .25s var(--ease), translate .3s var(--ease); animation:tabIn .55s var(--ease) both; }
+  .tab:nth-child(2) { animation-delay:.05s; } .tab:nth-child(3) { animation-delay:.1s; } .tab:nth-child(4) { animation-delay:.15s; } .tab:nth-child(5) { animation-delay:.2s; } .tab:nth-child(n+6) { animation-delay:.25s; }
+  @keyframes tabIn { from { opacity:0; translate:0 10px; } }
+  .tab.done { background:var(--u); color:var(--on); box-shadow:none; }
+  .tab.cur { background:var(--u); color:var(--on); box-shadow:0 8px 14px -6px rgba(0,0,0,.3); outline:3px solid var(--ink); outline-offset:3px; translate:0 -3px; }
+  #status:empty { display:none; }
+  #status { margin:12px 2px 0; font-weight:700; font-size:15px; color:var(--ink2); display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+
+  /* ---- Oynatıcı ---- */
+  #play { margin:12px 0 0; }
+  #play:fullscreen { max-width:none; margin:0; padding:12px; background:var(--ground); overflow:auto; }
+  #stage { position:relative; aspect-ratio:16/9; background:#0c110e; border-radius:26px; overflow:hidden; outline:8px solid var(--ink); box-shadow:var(--shadow-lg); isolation:isolate; margin:8px 8px 0; }
+  #play:fullscreen #stage { max-height:62dvh; margin:0 auto; }
+  .timeline { margin:24px 8px 0; }
+  .timeline[hidden] { display:none; }
+  .tl-track { position:relative; height:10px; border-radius:999px; background:var(--sage-soft); }
+  .tl-fill { height:100%; width:0%; border-radius:999px; background:var(--ink); transition:width .2s linear; }
+  .tl-pin { position:absolute; top:50%; transform:translate(-50%,-50%); width:44px; height:44px; padding:0; border:0; background:transparent; display:grid; place-items:center; cursor:default; }
+  button.tl-pin { cursor:pointer; }
+  .tl-dot { width:18px; height:18px; border-radius:50%; background:var(--u); border:3px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.3); transition:transform .15s; }
+  button.tl-pin:hover .tl-dot, button.tl-pin:focus-visible .tl-dot { transform:scale(1.3); }
+  .tl-pin.done .tl-dot { opacity:.55; }
+  .tl-times { display:flex; justify-content:space-between; margin-top:6px; font-size:13px; font-weight:700; color:var(--ink2); font-variant-numeric:tabular-nums; }
+  #video { position:absolute; inset:0; width:100%; height:100%; background:#0c110e; object-fit:contain; transition:filter .3s; }
+  #play.asking #video { filter:brightness(.45); }
+  #fs { position:absolute; top:10px; right:10px; width:44px; height:44px; border:0; border-radius:50%; background:rgba(23,30,25,.78); color:#fff; display:grid; place-items:center; cursor:pointer; z-index:2; }
+  #fs:hover, #cc:hover { background:rgba(23,30,25,.92); }
+  #cc { position:absolute; top:10px; right:62px; min-width:44px; height:44px; padding:0 10px; border:2px solid #fff; border-radius:12px; background:rgba(23,30,25,.78); color:#fff; font:inherit; font-weight:900; font-size:15px; cursor:pointer; z-index:2; }
+  #cc[hidden] { display:none; }
+  #cc[aria-pressed="true"] { background:#fff; color:var(--ink); }
+  video::cue { background:rgba(0,0,0,.78); color:#fff; font-family:"Nunito",system-ui,sans-serif; font-weight:700; }
+  @media (max-width:719px) { #play { scroll-margin-top:8px; } #play.asking #stage { aspect-ratio:auto; height:112px; } #play.asking .card { padding:16px; } #play.asking .opt { min-height:54px; } #play.asking .go { margin-top:12px; } #play.asking ~ #status, body:has(#play.asking):not(.draft-preview) #status { display:none; } }
+  #pausedTag { position:absolute; left:12px; top:12px; display:none; align-items:center; gap:6px; padding:6px 12px 6px 10px; border-radius:999px; background:#fff; color:var(--ink); font-weight:800; font-size:14px; z-index:2; }
+  #play.asking #pausedTag { display:inline-flex; }
+
+  /* ---- Soru kartı ---- */
+  #overlay { display:none; margin-top:14px; }
+  #overlay.on { display:block; animation:rise .3s var(--ease); }
+  @keyframes rise { from { opacity:0; transform:translateY(14px); } }
+  .card { --u:var(--brand); --on:#fff; background:linear-gradient(var(--u-tint, var(--sage-soft)) 0,#fff 130px) var(--card); border:3px solid var(--u); border-radius:32px; padding:24px 20px 20px; box-shadow:var(--shadow-lg); }
+  .card:not([class*=' u']) { --u:var(--ink); --u-tint:var(--sage-soft); --on:#fff; }
+  .card h2 { margin:0; display:flex; align-items:flex-start; gap:12px; font-size:clamp(20px,5.2vw,26px); font-weight:900; line-height:1.25; text-wrap:balance; }
+  .card label { display:block; margin:14px 0 6px; font-weight:800; font-size:15px; color:var(--ink2); }
+  .card p { margin:10px 0 0; }
+  .qn { flex:none; width:42px; height:42px; border-radius:50%; background:var(--u); color:var(--on); display:grid; place-items:center; font-size:20px; font-weight:900; box-shadow:0 0 0 4px #fff, 0 4px 10px rgba(0,0,0,.22); }
+  #opts { display:grid; gap:10px; margin-top:16px; }
+  .opt { min-height:60px; display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:10px 14px; border:2px solid var(--line); border-radius:22px; background:#fff; color:var(--ink); font:inherit; font-weight:800; font-size:18px; cursor:pointer; box-shadow:none; transition:border-color .15s, background .15s, transform .2s var(--ease), box-shadow .2s; }
+  .opt:hover:not(:disabled) { border-color:var(--u); background:var(--u-tint, var(--ground)); transform:translateY(-1px); box-shadow:0 8px 14px -6px rgba(0,0,0,.22); }
+  .opt:hover:not(:disabled) .badge { background:var(--u); color:var(--on); }
+  .opt:active:not(:disabled) { transform:translateY(1px); }
+  .opt:disabled { cursor:default; color:var(--ink2); }
+  .badge { flex:none; width:36px; height:36px; border-radius:50%; background:var(--ground); transition:background .15s, color .15s; display:grid; place-items:center; font-weight:900; font-size:16px; }
+  .badge .ic { width:20px; height:20px; stroke-width:3.2; }
+  .opt.ok { border-color:var(--ok); background:var(--ok-bg); color:var(--ink); }
+  .opt.ok .badge { background:var(--ok); color:#fff; }
+  .opt.bad { border-color:var(--bad); background:var(--bad-bg); color:var(--ink); }
+  .opt.bad .badge { background:var(--bad); color:#fff; }
+  #fb { display:flex; align-items:flex-start; gap:8px; min-height:1.5em; margin:14px 0 0; font-weight:800; font-size:16px; }
+  #fb.ok { color:var(--ok); } #fb.bad { color:var(--bad); }
+  #fb:empty { display:none; }
+  .err { color:var(--bad); font-weight:800; }
+  .go { width:100%; min-height:58px; margin-top:16px; padding:0 28px; border:0; border-radius:999px; background:var(--brand); color:#fff; font:inherit; font-weight:900; font-size:19px; display:inline-flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; box-shadow:var(--shadow-red); transition:background .15s, transform .15s; }
+  .go:hover { background:var(--brand-dark); transform:translateY(-1px); }
+  .go:active { transform:translateY(1px); }
+  .go[hidden] { display:none; }
+  .done-mark { width:64px; height:64px; box-shadow:0 0 0 6px var(--ok-bg); border-radius:50%; background:var(--ok); color:#fff; display:grid; place-items:center; margin-bottom:12px; }
+  .done-mark .ic { width:32px; height:32px; stroke-width:3.4; }
+  .gate-meta { display:flex; flex-wrap:wrap; gap:6px 14px; margin:8px 0 0; font-size:14px; font-weight:700; color:var(--ink2); font-variant-numeric:tabular-nums; }
+  .sum-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .sum-chip { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; font-size:14px; font-weight:800; background:var(--u-tint); color:var(--ink); }
+  .sum-chip.first { background:var(--ok-bg); color:var(--ok); }
+  .sum-chip .ic { width:16px; height:16px; stroke-width:3; }
+
+  /* ---- Öğretmen paneli ---- */
+  .panel { margin-top:16px; background:var(--card); border:1px solid var(--line); border-radius:32px; padding:24px 22px; box-shadow:var(--shadow); }
+  .panel[hidden] { display:none; }
+  .panel h2 { margin:0 0 4px; font-size:22px; font-weight:900; letter-spacing:-.005em; }
+  .panel label, .field-label { display:block; margin:14px 0 6px; font-weight:700; font-size:14px; color:var(--ink2); }
+  .panel input, .panel textarea, .card input { width:100%; min-height:44px; padding:10px 14px; border:1.5px solid var(--line); border-radius:16px; background:#fff; color:var(--ink); font:inherit; font-weight:600; font-size:16px; }
+  .card input { min-height:54px; border-width:3px; border-radius:14px; font-size:18px; font-weight:700; }
+  .panel input:focus, .panel textarea:focus, .card input:focus { outline:3px solid var(--brand); outline-offset:1px; border-color:var(--brand); }
+  .panel textarea { resize:vertical; min-height:84px; line-height:1.4; }
+  .btn { min-height:44px; padding:0 14px; border:1.5px solid var(--line); border-radius:999px; background:#fff; color:var(--ink); font:inherit; font-weight:800; font-size:15px; display:inline-flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; transition:background .15s, border-color .15s; }
+  .btn[hidden] { display:none; }
+  .btn:hover:not(:disabled) { background:var(--ground); border-color:var(--sage); }
+  .btn:disabled { opacity:.55; cursor:default; }
+  .btn.primary { background:var(--brand); border-color:var(--brand); color:#fff; font-weight:900; box-shadow:var(--shadow-red); }
+  .btn.primary:hover:not(:disabled) { background:var(--brand-dark); border-color:var(--brand-dark); }
+  .btn.danger { color:var(--danger); border-color:#e8b4b4; }
+  .btn.danger:hover:not(:disabled) { background:var(--bad-bg); border-color:var(--danger); }
+  .actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:16px; }
+  .danger-zone { margin-top:28px; padding-top:18px; border-top:2px dashed var(--line); display:flex; justify-content:flex-end; }
+  body:not(:has(#editor:not([hidden]))) #transcript { display:none; }
+  #transcript .hint { margin:6px 0 0; font-size:15px; color:var(--ink2); }
+  #cues { position:relative; max-height:min(42dvh,360px); overflow:auto; margin-top:10px; border-top:1.5px solid var(--line); }
+  .cue { display:flex; align-items:flex-start; gap:10px; width:100%; min-height:44px; padding:8px; border:0; border-bottom:1px solid var(--line); background:none; color:var(--ink); font:inherit; font-size:16px; text-align:left; cursor:pointer; }
+  .cue:hover, .cue.now { background:var(--ground); }
+  .cue.now { font-weight:800; }
+  .cue .ct { flex:none; width:46px; font-weight:800; color:var(--ink2); font-variant-numeric:tabular-nums; }
+  .cue .pill { flex:none; margin-left:auto; background:var(--brand); color:#fff; }
+  .pill[hidden] { display:none; }
+  .vbox { margin-top:14px; padding:4px 14px; background:var(--ground); border-radius:16px; }
+  .media-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:10px 0; }
+  .media-row + .media-row { border-top:1px solid var(--line); }
+  .media-row.drag { outline:2px dashed var(--brand); outline-offset:-4px; border-radius:10px; }
+  .media-meta { display:flex; align-items:center; gap:8px; flex:1 1 180px; min-width:0; }
+  .media-meta .ic { color:var(--ink2); }
+  .media-name { font-size:14px; font-weight:600; color:var(--ink2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .media-acts { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  details.qrow { margin:12px 0 0; border:1.5px solid var(--line); border-radius:16px; background:var(--card); overflow:hidden; transition:border-color .15s; }
+  details.qrow[open], details.qrow.active { border-color:var(--u); }
+  summary.qsum { list-style:none; display:flex; align-items:center; gap:8px; min-height:54px; padding:5px 8px 5px 12px; cursor:pointer; user-select:none; }
+  summary.qsum::-webkit-details-marker { display:none; }
+  summary.qsum:hover { background:color-mix(in srgb, var(--u-tint) 35%, transparent); }
+  .qchev { width:18px; height:18px; flex:none; color:var(--ink2); transition:rotate .2s var(--ease); }
+  details.qrow[open] > summary .qchev { rotate:90deg; }
+  .qtime { flex:none; padding:2px 8px; border-radius:999px; background:var(--u-tint); color:var(--ink); font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .qprev { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; font-weight:700; color:var(--ink); }
+  .qprev.empty { color:var(--ink2); font-weight:500; }
+  .qbody { padding:12px 14px 16px; border-top:1px solid var(--line); }
+  .qrow .pair { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
+  .qrow .pair > div { flex:1 1 120px; }
+  .qthumb { width:128px; height:72px; border-radius:10px; border:1.5px solid var(--line); background:#0c110e; flex:none; display:block; object-fit:cover; }
+  .qthumb[hidden] { display:none; }
+  .opt-list { display:grid; gap:8px; margin-top:6px; }
+  .opt-item { display:flex; align-items:center; gap:8px; }
+  .opt-pick { flex:none; width:44px; height:44px; border-radius:12px; border:1.5px solid var(--line); background:var(--ground); color:var(--ink); font:inherit; font-weight:900; font-size:15px; display:grid; place-items:center; cursor:pointer; transition:background .15s, border-color .15s, color .15s; }
+  .opt-pick:hover { border-color:var(--ok); }
+  .opt-pick[aria-pressed="true"] { background:var(--ok); border-color:var(--ok); color:#fff; }
+  .opt-in { flex:1 1 auto; min-width:0; }
+  .opt-rm { flex:none; width:44px; height:44px; border-radius:12px; border:1.5px solid transparent; background:transparent; color:var(--ink2); display:grid; place-items:center; cursor:pointer; }
+  .opt-rm:hover:not(:disabled) { background:var(--bad-bg); color:var(--danger); border-color:#e8b4b4; }
+  .opt-rm:disabled { opacity:.3; cursor:default; }
+  .opt-foot { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:8px; }
+  .opt-hint { font-size:13px; font-weight:500; color:var(--ink2); }
+  .fb-grid { display:grid; gap:10px; margin-top:4px; }
+  @media (min-width:720px) { .fb-grid { grid-template-columns:1fr 1fr; } }
+  .notice { margin:0 0 10px; padding:10px 12px; border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); font-weight:700; font-size:14px; display:flex; align-items:flex-start; gap:8px; }
+  .notice[hidden] { display:none; }
+  .notice.warn { border-color:#e8b4b4; background:var(--bad-bg); }
+  .notice.warn .ic { color:var(--bad); }
+  .panel [aria-invalid="true"] { border-color:var(--danger); background:var(--bad-bg); }
+  #replayBtn { margin-top:12px; }
+  #replayBtn { border-color:var(--u); background:var(--u-tint); }
+  #replayBtn:hover:not(:disabled) { background:#fff; border-color:var(--u); }
+  #replayBtn .hak { margin-left:4px; padding:1px 9px; border-radius:999px; background:#fff; font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; }
+  #replayBtn[hidden] { display:none; }
+  .qfoot { margin-top:16px; padding-top:12px; border-top:1.5px dashed var(--line); display:flex; justify-content:flex-end; }
+  .stats-bar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:14px; border:1.5px solid var(--line); border-radius:14px; background:var(--ground); overflow:hidden; }
+  .stat-cell { padding:10px 14px; }
+  .stat-cell + .stat-cell { border-left:1px solid var(--line); }
+  .stat-k { font-size:13px; font-weight:600; color:var(--ink2); }
+  .stat-v { font-size:20px; font-weight:900; color:var(--ink); font-variant-numeric:tabular-nums; }
+  @media (max-width:520px) { .stats-bar { grid-template-columns:1fr; } .stat-cell + .stat-cell { border-left:0; border-top:1px solid var(--line); } }
+  .acc-bar { display:inline-block; vertical-align:middle; width:64px; height:6px; margin-left:8px; border-radius:999px; background:var(--line); overflow:hidden; }
+  .acc-fill { display:block; height:100%; background:var(--ok); }
+  .res-det summary { display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:0 6px; margin:-8px 0; cursor:pointer; font-size:14px; font-weight:700; color:var(--brand); list-style:none; }
+  .res-det summary::-webkit-details-marker { display:none; }
+  .res-items { margin-top:6px; display:grid; gap:4px; }
+  dialog { border:1px solid var(--line); border-radius:32px; padding:22px 20px 18px; width:min(440px,calc(100% - 32px)); background:var(--card); color:var(--ink); box-shadow:0 14px 36px rgba(23,30,25,.24); font-family:inherit; }
+  dialog:modal { overscroll-behavior:contain; }
+  dialog::backdrop { background:rgba(23,30,25,.5); overflow:hidden; overscroll-behavior:contain; }
+  dialog h1 { margin:0; font-size:20px; font-weight:900; line-height:1.25; }
+  dialog p { margin:8px 0 0; font-size:15px; font-weight:500; color:var(--ink2); }
+  .dlg-acts { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; margin-top:18px; }
+  #toast { position:fixed; right:16px; bottom:16px; z-index:40; max-width:min(360px,calc(100% - 32px)); padding:10px 14px; border-radius:14px; background:var(--ink); color:#fff; font-weight:700; font-size:15px; display:flex; align-items:center; gap:8px; box-shadow:0 8px 24px rgba(23,30,25,.26); }
+  #toast[hidden] { display:none; }
+  #toast.ok .ic { color:#6fe3a1; }
+  #toast.bad { background:var(--danger); }
+
+  table { width:100%; border-collapse:collapse; font-size:16px; margin-top:12px; }
+  th { text-align:left; padding:8px 10px; font-size:14px; color:var(--ink2); border-bottom:2px solid var(--line); }
+  td { padding:12px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  td small { display:block; color:var(--ink2); font-size:14px; font-weight:600; }
+  td strong { font-weight:900; }
+  .pill { display:inline-block; margin-left:6px; padding:1px 10px; border-radius:999px; background:var(--u-tint,var(--ground)); font-size:13px; font-weight:800; }
+  .acts { display:flex; flex-wrap:wrap; gap:8px; }
+  .acts.danger { margin-top:0; }
+  @media (min-width:720px) { .go { width:auto; min-width:220px; } td .acts.danger { justify-content:flex-end; } }
+  @media (max-width:719px) {
+    thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+    table, tbody, tr, td { display:block; }
+    tr { margin-top:0; padding:14px 0; border-top:2px solid var(--line); }
+    td { border:0; padding:8px 0 0; }
+    td[data-label]::before { content:attr(data-label); display:block; font-size:13px; font-weight:800; color:var(--ink2); }
+    td.danger-cell { margin-top:12px; padding-top:12px; border-top:2px dashed var(--line); }
+  }
+
+  footer { margin:28px 0 20px; text-align:center; }
+  .link { min-height:44px; padding:0 16px; border:0; background:none; color:var(--ink2); font:inherit; font-weight:800; font-size:15px; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5M4 4v4.5h4.5"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4L3 20h18zM12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></symbol>
+  <symbol id="i-sub" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 13h4M13 13h4M7 16h10"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="16" fill="#ca0013"/><path d="M13 9.5l10 6.5-10 6.5z" fill="#eeebe3"/></svg>
+      Watchish
+    </div>
+    <nav id="tools" aria-label="Öğretmen araçları" hidden>
+      <button class="tb" id="quizzesBtn" aria-controls="quizzes"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Quizler</button>
+      <button class="tb" id="edit" aria-controls="editor" aria-label="Soruları düzenle"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Düzenle</button>
+      <button class="tb" id="resBtn" aria-controls="results"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Sonuçlar</button>
+    </nav>
+    <h1 id="qt"></h1>
+    <p id="qmeta"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="left">
+  <ol id="units" aria-label="Sorular"></ol>
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <div id="play">
+    <div id="stage">
+      <video id="video" controls controlslist="nofullscreen nodownload" disablepictureinpicture playsinline preload="metadata"></video>
+      <video id="thumbVid" muted playsinline preload="metadata" hidden aria-hidden="true"></video>
+      <span id="pausedTag"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg>Video durdu</span>
+      <button id="cc" aria-label="Altyazı" aria-pressed="false" title="Altyazıyı aç/kapat" hidden>CC</button>
+      <button id="fs" aria-label="Tam ekran"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg></button>
+    </div>
+    <div id="timeline" class="timeline" hidden aria-label="Soru zaman çizelgesi"></div>
+    <div id="overlay"><div class="card" id="card"></div></div>
+  </div>
+  <section class="panel" id="transcript" hidden>
+    <h2>Transkript</h2>
+    <p class="hint">Bir sorunun saniye ya da soru kutusuna tıkla, sonra bir cümleye tıkla: saniye cümle bittikten 0,3 sn sonrasına dolar. Seçili soru yoksa yeni soru eklenir.</p>
+    <div id="cues"></div>
+  </section>
+  </div>
+
+  <section class="panel" id="login" hidden>
+    <h2>Öğretmen girişi</h2>
+    <label for="pw">Şifre</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <div class="actions"><button class="btn primary" id="loginGo">Giriş yap</button><span class="err" id="lmsg" role="alert"></span></div>
+  </section>
+
+  <section class="panel" id="quizzes" hidden>
+    <h2>Quizler</h2>
+    <label for="qzTitle">Yeni quiz başlığı</label>
+    <div class="actions" style="margin-top:0">
+      <input id="qzTitle" maxlength="80" placeholder="Örn. Kesirlere Giriş" style="flex:1 1 220px;width:auto">
+      <button class="btn primary" id="qzNew"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Yeni quiz</button>
+    </div>
+    <p class="err" id="qmsg" role="alert"></p>
+    <div id="qzTable"></div>
+  </section>
+
+  <section class="panel" id="editor" hidden>
+    <h2>Soruları düzenle</h2>
+    <label for="qtitle">Quiz başlığı</label>
+    <input id="qtitle" maxlength="80">
+    <div class="vbox">
+      <div class="media-row" data-drop="video">
+        <div class="media-meta"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg><span class="media-name" id="vidInfo">henüz yok</span></div>
+        <div class="media-acts">
+          <input id="vfile" type="file" accept="video/mp4,video/webm,video/quicktime" hidden>
+          <button type="button" class="btn" id="vpick"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Video seç</button>
+          <button type="button" class="btn" id="audioCheck"><svg class="ic" aria-hidden="true"><use href="#i-vol"/></svg>Ses kontrolü</button>
+          <span class="media-name" id="vprog" role="status"></span>
+        </div>
+      </div>
+      <div id="audioWarn" class="notice" role="status" hidden></div>
+      <div class="media-row">
+        <div class="media-meta"><svg class="ic" aria-hidden="true"><use href="#i-sub"/></svg><span class="media-name" id="capInfo">yok</span></div>
+        <div class="media-acts">
+          <input id="cfile" type="file" accept=".srt,.vtt,.txt,text/plain,text/vtt" hidden>
+          <button type="button" class="btn" id="cpick"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Altyazı yükle</button>
+          <button type="button" class="btn danger" id="cdel" hidden>Kaldır</button>
+          <span class="media-name" id="cprog" role="status"></span>
+        </div>
+      </div>
+    </div>
+    <div class="actions" id="qbar">
+      <button type="button" class="btn" id="previewAll"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Tüm soruları önizle</button>
+      <button type="button" class="btn" id="toggleAllQ" aria-expanded="false">Hepsini aç</button>
+      <button type="button" class="btn" id="copyLinkEd"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>Öğrenci bağlantısı</button>
+    </div>
+    <div id="qlist"></div>
+    <div class="actions">
+      <button class="btn" id="add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Soru ekle</button>
+      <button class="btn primary" id="save"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Soruları kaydet</button>
+      <button class="btn" id="exp"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>Dışa aktar</button>
+      <button class="btn" id="impBtn"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>İçe aktar</button>
+      <input id="imp" type="file" accept=".json,application/json" hidden>
+      <span class="err" id="msg" role="alert"></span>
+    </div>
+  </section>
+
+  <section class="panel" id="results" hidden>
+    <h2>Sonuçlar</h2>
+    <div id="resStats"></div>
+    <div class="actions" style="margin-top:12px">
+      <button type="button" class="btn" id="resRefresh">Yenile</button>
+      <button type="button" class="btn" id="resCsv"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>CSV indir</button>
+      <span class="err" id="rmsg" role="alert"></span>
+    </div>
+    <div id="resTable"></div>
+    <div class="danger-zone"><button type="button" class="btn danger" id="resClear"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Bu quiz'in tüm sonuçlarını sil</button></div>
+  </section>
+
+  <footer><button type="button" class="link" id="teacherBtn">Öğretmen girişi</button></footer>
+</main>
+
+<dialog id="confirmDlg" aria-labelledby="cdlgTitle">
+  <h1 id="cdlgTitle"></h1>
+  <p id="cdlgBody"></p>
+  <form method="dialog" class="dlg-acts">
+    <button value="cancel" class="btn" autofocus>Vazgeç</button>
+    <button value="confirm" class="btn danger" id="cdlgOk">Sil</button>
+  </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const enc = encodeURIComponent;
+const icon = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const video = $("video");
+
+// Öğretmen şifresi yalnızca bu sekmede (sessionStorage) tutulur; öğrenciler asla doğru cevapları almaz.
+let TOKEN = sessionStorage.getItem("wt") || "";
+async function api(path, method = "GET", body) {
+  const r = await fetch(path, { method, headers: { "Content-Type": "application/json", ...(TOKEN && { "X-Teacher": TOKEN }) },
+    body: body === undefined ? undefined : JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Hata " + r.status);
+  return j;
+}
+
+const QID = new URLSearchParams(location.search).get("q") || ""; // öğrenci bağlantısı: /?q=<kimlik>
+const UNITS = 5; // ünite renk sayısı (CSS .u0 ... .u4)
+let timer, asking = false, curQ = -1, attempt = null, QUESTIONS = [], QTITLE = "", HASVIDEO = false, draftPreview = false;
+const done = new Set(), firstTry = new Map();
+const nextQ = () => QUESTIONS.findIndex((_, k) => !done.has(k));
+
+let toastTimer;
+function showToast(text, kind = "ok") {
+  const t = $("toast");
+  clearTimeout(toastTimer);
+  t.className = kind;
+  t.innerHTML = icon(kind === "bad" ? "warn" : "check") + "<span></span>";
+  t.lastChild.textContent = text;
+  t.hidden = false;
+  toastTimer = setTimeout(() => { t.hidden = true; }, 3500);
+}
+async function copyLink(id, btn) {
+  const url = `${location.origin}/?q=${enc(id)}`;
+  try { await navigator.clipboard.writeText(url); }
+  catch { const ta = document.createElement("textarea"); ta.value = url; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+  showToast("Öğrenci bağlantısı kopyalandı", "ok");
+  if (!btn) return;
+  const orig = btn.innerHTML;
+  btn.innerHTML = icon("check") + "Kopyalandı";
+  clearTimeout(btn._ct);
+  btn._ct = setTimeout(() => { if (btn.isConnected) btn.innerHTML = orig; }, 2000);
+}
+function askConfirm({ title, body, okText = "Sil" }) {
+  const dlg = $("confirmDlg");
+  $("cdlgTitle").textContent = title;
+  $("cdlgBody").textContent = body;
+  $("cdlgOk").textContent = okText;
+  dlg.returnValue = "";
+  return new Promise(res => {
+    dlg.addEventListener("close", () => { const ok = dlg.returnValue === "confirm"; dlg.returnValue = ""; res(ok); }, { once: true });
+    dlg.showModal();
+  });
+}
+
+function quizMetaText() {
+  if (!QID || !QUESTIONS.length) return "";
+  const dur = Number.isFinite(video.duration) && video.duration > 0 ? Math.max(1, Math.round(video.duration / 60)) : 0;
+  return `${QUESTIONS.length} soru` + (dur ? ` · ${dur} dk` : "");
+}
+function renderMeta() {
+  $("qmeta").textContent = quizMetaText();
+  const gm = $("gmeta");
+  if (gm) gm.textContent = [quizMetaText(), "Cevaplar öğretmene iletilir"].filter(Boolean).join(" · ");
+}
+
+function renderStatus() {
+  if (draftPreview && TOKEN) {
+    document.body.classList.add("draft-preview");
+    const suffix = asking ? ` · Soru ${done.size + 1} / ${QUESTIONS.length}` : "";
+    $("status").innerHTML = `<span>Taslak önizleme: kaydedilmemiş sorular${suffix}</span><button type="button" class="btn" id="endPreview">Önizlemeyi bitir</button>`;
+    $("endPreview").onclick = exitDraftPreview;
+    return;
+  }
+  document.body.classList.remove("draft-preview");
+  if (asking) $("status").textContent = `Soru ${done.size + 1} / ${QUESTIONS.length}`;
+  else if (TOKEN && attempt === "preview") $("status").textContent = "Önizleme modu: sonuçlar kaydedilmez";
+  else $("status").textContent = "";
+}
+
+function renderTimeline() {
+  const tl = $("timeline"), dur = video.duration;
+  if (!HASVIDEO || !Number.isFinite(dur) || dur <= 0 || !QUESTIONS.length) { tl.hidden = true; tl.innerHTML = ""; return; }
+  tl.hidden = false;
+  const pct = t => Math.min(100, Math.max(0, t / dur * 100)).toFixed(2);
+  const pins = QUESTIONS.map((q, i) => {
+    const cls = `tl-pin u${i % UNITS}${done.has(i) ? " done" : ""}`, left = pct(q.time);
+    return TOKEN
+      ? `<button type="button" class="${cls}" data-qi="${i}" style="left:${left}%" aria-label="Soru ${i + 1}: ${fmtT(q.time)}" title="Soru ${i + 1} (${fmtT(q.time)})"><span class="tl-dot"></span></button>`
+      : `<span class="${cls}" style="left:${left}%" title="Soru ${i + 1} (${fmtT(q.time)})" aria-hidden="true"><span class="tl-dot"></span></span>`;
+  }).join("");
+  tl.innerHTML = `<div class="tl-track"><div class="tl-fill" id="tlFill"></div>${pins}</div><div class="tl-times"><span id="tlCur">${fmtT(video.currentTime || 0)}</span><span>${fmtT(dur)}</span></div>`;
+  updateTimelineProgress();
+}
+function updateTimelineProgress() {
+  const fill = $("tlFill"), cur = $("tlCur"), dur = video.duration;
+  if (!fill || !Number.isFinite(dur) || dur <= 0) return;
+  fill.style.width = `${Math.min(100, Math.max(0, (video.currentTime || 0) / dur * 100)).toFixed(2)}%`;
+  if (cur) cur.textContent = fmtT(video.currentTime || 0);
+}
+$("timeline").onclick = e => {
+  const pin = e.target.closest("button.tl-pin[data-qi]"); if (!pin) return;
+  const qi = +pin.dataset.qi, q = QUESTIONS[qi]; if (!q) return;
+  video.pause();
+  video.currentTime = Math.max(0, q.time - 2);
+  updateTimelineProgress();
+  if (!$("editor").hidden) {
+    const rows = [...document.querySelectorAll("#qlist details.qrow")];
+    const row = (draftPreview && q.rowIdx != null ? rows[q.rowIdx] : null) || rows.find(r => Math.abs(+r.querySelector(".t").value - q.time) < 0.06) || rows[qi];
+    if (row) { row.open = true; setActive(row); syncToggleAll(); row.scrollIntoView({ behavior: calm(), block: "nearest" }); }
+  }
+};
+video.addEventListener("loadedmetadata", () => { renderMeta(); renderTimeline(); });
+video.addEventListener("durationchange", () => { renderMeta(); renderTimeline(); });
+video.addEventListener("timeupdate", updateTimelineProgress);
+
+// ---- Ünite sekmeleri: biten tik alır, şu anki halkalı, gelecek soluk ----
+function renderTabs() {
+  const cur = !attempt ? (QUESTIONS.length ? 0 : -1) : asking ? curQ : nextQ();
+  $("units").innerHTML = QUESTIONS.map((_, i) => {
+    const d = done.has(i), c = i === cur;
+    return `<li class="tab u${i % UNITS}${d ? " done" : c ? " cur" : ""}"${c ? ' aria-current="step"' : ""}>
+      <span class="sr">Soru ${i + 1}${d ? ", tamamlandı" : c ? ", şu anki soru" : ""}</span>${d ? icon("check") : `<span aria-hidden="true">${i + 1}</span>`}</li>`;
+  }).join("");
+  renderTimeline();
+}
+
+// ---- Oynatıcı: soru zamanında durdur ----
+video.onplay = () => {
+  if ((asking && !replay) || !attempt) { // soru ekranı açıkken ya da isim girilmeden oynatılamaz
+    video.pause();
+    if (!asking && $("nm")) { $("gmsg").textContent = "Önce adını yaz."; $("nm").focus(); }
+    return;
+  }
+  timer = setInterval(tick, 200);
+};
+video.onpause = () => clearInterval(timer);
+video.onended = () => { clearInterval(timer); if (replay) { endReplay(); return; } const i = nextQ(); i >= 0 ? ask(i) : finish(); }; // sona sarıp soruları atlamayı engelle
+function tick() {
+  if (replay) { if (video.currentTime >= replay.end) endReplay(); return; }
+  if (asking) return;
+  const i = nextQ();
+  if (i >= 0 && video.currentTime >= QUESTIONS[i].time) ask(i); // zamanı geldi ya da ileri sarılıp geçildi
+}
+
+function showCard(html, cls = "card") {
+  $("card").className = cls; $("card").innerHTML = html; $("overlay").classList.add("on");
+}
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+// Telefonda soru + şıklar + Devam tek ekrana sığsın diye sayfa oynatıcının üstüne hizalanır
+function scrollToCard() {
+  if (matchMedia("(max-width:719px)").matches) $("play").scrollIntoView({ behavior: calm(), block: "start" });
+  else $("overlay").scrollIntoView({ behavior: calm(), block: "nearest" });
+}
+const reveal = id => $(id).scrollIntoView({ behavior: calm(), block: "start" });
+
+function gate() {
+  draftPreview = false; replay = null; RUSED.clear(); document.body.classList.remove("draft-preview");
+  $("play").classList.remove("asking");
+  if (TOKEN) { done.clear(); firstTry.clear(); asking = false; attempt = "preview"; renderStatus(); $("overlay").classList.remove("on"); renderTabs(); return; }
+  attempt = null; firstTry.clear(); renderStatus(); renderTabs();
+  if (!HASVIDEO) { showCard(`<h2>Video hazır değil</h2><p>Bu quiz için henüz video yüklenmedi.</p>`); return; }
+  showCard(`<h2>Başlamadan önce</h2><p class="gate-meta" id="gmeta"></p><label for="nm">Adın ve soyadın</label><input id="nm" maxlength="60" autocomplete="name">
+    <p class="err" id="gmsg" role="alert"></p><button id="next" class="go">Başla${icon("arrow")}</button>`, "card u0");
+  renderMeta();
+  const go = async () => {
+    const name = $("nm").value.trim();
+    if (!name) { $("gmsg").textContent = "Adını yazmalısın."; $("nm").focus(); return; }
+    try { attempt = (await api("/api/start", "POST", { name, quiz: QID })).attempt; $("overlay").classList.remove("on"); renderTabs(); video.focus(); }
+    catch (e) { $("gmsg").textContent = e.message; }
+  };
+  $("next").onclick = go;
+  $("nm").onkeydown = e => { if (e.key === "Enter") go(); };
+}
+
+function ask(i) {
+  asking = true; curQ = i; replay = null;
+  video.pause();
+  $("play").classList.add("asking");
+  const Q = QUESTIONS[i];
+  showCard(`<h2><span class="qn">${i + 1}</span><span id="qtext"></span></h2><div id="opts" role="group" aria-label="Şıklar"></div>
+    <p id="fb" role="status"></p><button type="button" id="replayBtn" class="btn" hidden></button><button id="next" class="go" hidden>Devam${icon("arrow")}</button>`, "card u" + (i % UNITS));
+  $("qtext").textContent = Q.q;
+  Q.options.forEach((txt, k) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.innerHTML = '<span class="badge"></span><span class="otxt"></span>';
+    b.querySelector(".badge").textContent = "ABCDEFGHIJ"[k]; b.querySelector(".otxt").textContent = txt;
+    b.onclick = async () => {
+      const all = [...$("opts").children];
+      all.forEach(o => o.disabled = true);
+      let right = false;
+      try {
+        const r = (draftPreview && TOKEN)
+          ? { right: k === Q.correct, msg: (k === Q.correct ? Q.ok : Q.bad) || (k === Q.correct ? "Doğru!" : "Tekrar dene.") }
+          : await api("/api/answer", "POST", { attempt, quiz: QID, qi: i, choice: k });
+        right = r.right;
+        if (!firstTry.has(i)) firstTry.set(i, right);
+        b.classList.add(right ? "ok" : "bad"); b.querySelector(".badge").innerHTML = icon(right ? "check" : "x");
+        $("fb").className = right ? "ok" : "bad"; $("fb").innerHTML = icon(right ? "check" : "x") + "<span></span>"; $("fb").lastChild.textContent = r.msg;
+      } catch (e) { $("fb").className = "bad"; $("fb").textContent = e.message; }
+      if (right) { $("replayBtn").hidden = true; $("next").hidden = false; $("next").focus(); }
+      else {
+        syncReplayBtn(i);
+        all.forEach(o => o.disabled = o.classList.contains("bad")); // yanlış şık kapalı kalır, diğerleri tekrar açılır
+      }
+    };
+    $("opts").appendChild(b);
+  });
+  syncReplayBtn(i);
+  $("replayBtn").onclick = () => startReplay(i, Q.time);
+  $("next").onclick = () => {
+    done.add(i); asking = false; replay = null;
+    $("overlay").classList.remove("on"); $("play").classList.remove("asking");
+    renderTabs(); renderStatus();
+    const nx = nextQ();
+    if (nx >= 0 && QUESTIONS[nx].time <= Q.time) { ask(nx); return; } // aynı saniyedeki sonraki soruyu sırayla sor
+    video.currentTime = Q.time; // ileri sarılmışsa soru anına dön
+    video.play().catch(() => {});
+  };
+  renderStatus();
+  renderTabs(); scrollToCard();
+}
+
+// ---- Tekrar dinle: soru başına 3 hak; hak bitince doğru cevap otomatik açılır ----
+const REPLAY_MAX = 3, RUSED = new Map();
+let replay = null;
+const rleft = i => REPLAY_MAX - (RUSED.get(i) || 0);
+function syncReplayBtn(i) {
+  const b = $("replayBtn"); if (!b) return;
+  const left = rleft(i);
+  b.hidden = !HASVIDEO || left <= 0 || !$("next").hidden;
+  b.innerHTML = `${icon("replay")}Bu kısmı tekrar dinle<span class="hak">${left} hak kaldı</span>`;
+  b.setAttribute("aria-label", `Bu kısmı tekrar dinle, ${left} hak kaldı`);
+}
+async function startReplay(qi, end) {
+  if (!HASVIDEO || rleft(qi) <= 0) return;
+  const local = draftPreview && TOKEN;
+  try {
+    if (local) RUSED.set(qi, (RUSED.get(qi) || 0) + 1);
+    else { const r = await api("/api/replay", "POST", { attempt, quiz: QID, qi }); RUSED.set(qi, r.used ?? (RUSED.get(qi) || 0) + 1); }
+  } catch (e) {
+    if (/bitti/.test(e.message)) { RUSED.set(qi, REPLAY_MAX); revealAnswer(qi); return; } // sayfa yenilenmiş olabilir
+    $("fb").className = "bad"; $("fb").textContent = e.message; return;
+  }
+  replay = { qi, end };
+  asking = false;
+  $("overlay").classList.remove("on"); $("play").classList.remove("asking");
+  video.currentTime = Math.max(0, end - 8);
+  if (end <= 0.05) { endReplay(); return; }
+  video.play().catch(() => {});
+}
+function endReplay() {
+  if (!replay) return;
+  const { end, qi } = replay;
+  replay = null;
+  clearInterval(timer);
+  video.pause();
+  video.currentTime = end;
+  asking = true;
+  $("play").classList.add("asking");
+  $("overlay").classList.add("on");
+  scrollToCard();
+  syncReplayBtn(qi);
+  if (rleft(qi) <= 0 && $("next").hidden) { revealAnswer(qi); return; } // son hak da kullanıldı
+  const nextOpt = [...$("opts").children].find(o => !o.disabled);
+  if (nextOpt) nextOpt.focus();
+}
+async function revealAnswer(i) {
+  const Q = QUESTIONS[i]; let r;
+  try {
+    r = (draftPreview && TOKEN) ? { correct: Q.correct, msg: Q.ok } : await api("/api/reveal", "POST", { attempt, quiz: QID, qi: i });
+  } catch (e) { $("fb").className = "bad"; $("fb").textContent = e.message; return; }
+  if (!firstTry.has(i) || firstTry.get(i) !== true) firstTry.set(i, false);
+  [...$("opts").children].forEach((o, k) => {
+    o.disabled = true;
+    if (k === r.correct) { o.classList.remove("bad"); o.classList.add("ok"); o.querySelector(".badge").innerHTML = icon("check"); }
+  });
+  $("fb").className = "ok"; $("fb").innerHTML = icon("check") + "<span></span>";
+  $("fb").lastChild.textContent = "Tekrar dinleme hakların bitti, doğru cevap açıldı." + (r.msg ? " " + r.msg : "");
+  $("replayBtn").hidden = true; $("next").hidden = false; $("next").focus();
+}
+video.addEventListener("timeupdate", () => { if (replay && video.currentTime >= replay.end) endReplay(); });
+
+async function finish() {
+  if (draftPreview && TOKEN) {
+    $("play").classList.remove("asking");
+    showCard(`<div class="done-mark">${icon("check")}</div><h2>Video bitti</h2><p>Taslak önizleme bitti.</p><button id="next" class="go">Önizlemeyi bitir</button>`);
+    $("next").onclick = exitDraftPreview;
+    scrollToCard();
+    return;
+  }
+  let msg, summary = "";
+  try {
+    const r = await api("/api/finish", "POST", { attempt });
+    msg = r.preview ? "Önizleme bitti." : `İlk denemede <b>${r.score} / ${r.total}</b> soruyu doğru yaptın.`;
+    if (!r.preview && QUESTIONS.length) {
+      summary = `<div class="sum-list" aria-label="Soru özeti">` + QUESTIONS.map((_, i) => {
+        const ok = firstTry.get(i) === true;
+        return `<span class="sum-chip u${i % UNITS}${ok ? " first" : ""}">${ok ? icon("check") : icon("replay")}${i + 1}. ${ok ? "İlk denemede" : "Tekrarla"}</span>`;
+      }).join("") + `</div>`;
+    }
+  } catch (e) { msg = esc(e.message); }
+  $("play").classList.remove("asking");
+  showCard(`<div class="done-mark">${icon("check")}</div><h2>Video bitti</h2><p>${msg}</p>${summary}<button id="next" class="go">Baştan izle</button>`);
+  $("next").onclick = () => location.reload();
+  scrollToCard();
+}
+
+// ---- Altyazı: <track> eklenir; CC düğmesi (ve tarayıcının kendi menüsü) açıp kapatır. Varsayılan kapalı: dinleme sınavı ----
+let CAPV = "";
+function setCaptions(v) {
+  CAPV = v || ""; video.querySelectorAll("track").forEach(t => t.remove());
+  $("cc").hidden = !v; $("cc").setAttribute("aria-pressed", "false");
+  if (!v) return;
+  const t = document.createElement("track");
+  t.kind = "subtitles"; t.srclang = "en"; t.label = "Altyazı"; t.src = `/captions/${enc(QID)}?v=${enc(v)}`;
+  video.appendChild(t); t.track.mode = "disabled";
+}
+const capTrack = () => video.textTracks[0];
+$("cc").onclick = () => { const t = capTrack(); if (t) t.mode = t.mode === "showing" ? "disabled" : "showing"; syncCC(); };
+const syncCC = () => { const t = capTrack(); $("cc").setAttribute("aria-pressed", String(!!t && t.mode === "showing")); };
+video.textTracks.addEventListener("change", syncCC); // tarayıcının kendi altyazı menüsüyle senkron
+
+// ---- Transkript: altyazıdan okunan cümleye tıklayınca soru zamanı dolar ----
+let CUES = [], activeRow = null;
+const fmtT = x => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
+function parseVtt(t) {
+  const sec = x => { const p = x.replace(",", ".").split(":").map(parseFloat); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1]; };
+  return t.replace(/\r\n?/g, "\n").split(/\n\n+/).map(b => {
+    const L = b.split("\n"), i = L.findIndex(l => l.includes("-->")); if (i < 0) return null;
+    const [a, e] = L[i].split("-->").map(x => x.trim().split(" ")[0]);
+    return { start: sec(a), end: sec(e), text: L.slice(i + 1).join(" ").replace(/<[^>]+>/g, "").trim() };
+  }).filter(c => c && c.text);
+}
+// Soru zamanı: cümle bitişi + 0,3 sn; sonraki cümle daha erken başlıyorsa ondan hemen önce
+const cueTime = i => { const c = CUES[i], nx = CUES[i + 1];
+  return Math.round(Math.min(c.end + 0.3, nx ? Math.max(c.end, nx.start - 0.05) : Infinity) * 10) / 10; };
+async function loadTranscript() {
+  CUES = [];
+  if (CAPV) try { CUES = parseVtt(await (await fetch(`/captions/${enc(QID)}?v=${enc(CAPV)}`)).text()); } catch (e) {}
+  $("transcript").hidden = !CUES.length;
+  $("cues").innerHTML = CUES.map((c, i) => `<button class="cue" data-i="${i}"><span class="ct">${fmtT(c.start)}</span><span class="cx"></span><span class="pill" hidden></span></button>`).join("");
+  [...$("cues").children].forEach((b, i) => b.querySelector(".cx").textContent = CUES[i].text);
+  markCues();
+}
+function markCues() { // zaman verilmiş cümlelere "Soru N" rozeti koyar
+  if (!CUES.length) return;
+  const times = [...document.querySelectorAll(".qrow .t")].map(x => +x.value);
+  [...$("cues").children].forEach((b, i) => {
+    const n = times.findIndex(x => Math.abs(x - cueTime(i)) < 0.06), p = b.querySelector(".pill");
+    p.hidden = n < 0; if (n >= 0) p.textContent = "Soru " + (n + 1);
+  });
+}
+function setActive(row) { document.querySelectorAll(".qrow.active").forEach(r => r.classList.remove("active")); activeRow = row; row.classList.add("active"); }
+$("qlist").addEventListener("focusin", e => { const r = e.target.closest(".qrow"); if (r) setActive(r); });
+$("qlist").addEventListener("input", markCues);
+$("cues").onclick = e => {
+  const b = e.target.closest(".cue"); if (!b) return;
+  const t = cueTime(+b.dataset.i);
+  let row = activeRow && activeRow.isConnected ? activeRow : null;
+  if (row) row.querySelector(".t").value = t;
+  else { // seçili soru yok: bu zamanla yeni soru aç
+    const d = readDraft(); d.questions.push({ time: t, q: "", options: ["", ""], correct: 0, ok: "", bad: "" });
+    drawEditor({ ...d, videoName: $("vidInfo").textContent }, d.questions.length - 1);
+    row = $("qlist").lastElementChild; row.querySelector(".qq").focus();
+  }
+  setActive(row); syncSummary(row); markCues(); queueThumb(row);
+  video.pause(); video.currentTime = Math.max(0, t - 2.5); // cümleyi duyup kontrol etmek için biraz öncesine sar
+};
+video.addEventListener("timeupdate", () => { // oynarken şu anki cümleyi vurgula
+  if ($("transcript").hidden) return;
+  const k = CUES.findIndex(c => video.currentTime >= c.start && video.currentTime < c.end + 0.3), kids = $("cues").children;
+  [...kids].forEach((b, i) => b.classList.toggle("now", i === k));
+  if (k >= 0) { const el = kids[k], box = $("cues"); if (el.offsetTop < box.scrollTop || el.offsetTop > box.scrollTop + box.clientHeight - el.offsetHeight) box.scrollTop = el.offsetTop - 40; }
+});
+
+// Altyazı dosyası: SRT, VTT ya da "[1.5-4.2] metin" satırları → WebVTT
+const vttTime = x => { const ms = Math.round(x * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(ms % 1000).padStart(3, "0")}`; };
+function toVtt(raw) {
+  const t = raw.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").trim();
+  if (t.startsWith("WEBVTT")) return t + "\n";
+  const lines = t.split("\n"), rows = lines.map(l => l.match(/^\[\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*\]\s*(.+)$/));
+  if (rows.every(Boolean)) return "WEBVTT\n\n" + rows.map(m => `${vttTime(+m[1])} --> ${vttTime(+m[2])}\n${m[3]}`).join("\n\n") + "\n";
+  if (/\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}\s*-->/.test(t)) return "WEBVTT\n\n" + t.replace(/(\d{1,2}:\d{2}:\d{2}),(\d{1,3})/g, "$1.$2") + "\n";
+  throw new Error("biçim tanınmadı (.srt, .vtt ya da [başlangıç-bitiş] metin olmalı)");
+}
+
+// Sunucudan (öğrenci görünümü) soruları yükle, video adresini ayarla
+async function loadQuiz() {
+  const q = await api("/api/quiz?id=" + enc(QID));
+  clearInterval(timer);
+  QUESTIONS = q.questions; QTITLE = q.title; HASVIDEO = !!q.videoV; setCaptions(q.capV);
+  draftPreview = false; replay = null; document.body.classList.remove("draft-preview");
+  $("qt").textContent = q.title; document.title = q.title + " · Watchish";
+  done.clear(); firstTry.clear(); asking = false; curQ = -1; renderStatus(); renderMeta();
+  const src = HASVIDEO ? `/video/${enc(QID)}?v=${enc(q.videoV)}` : null; // ?v= her yüklemede değişir, eski kopya kalmaz
+  if (src !== video.getAttribute("src")) { src ? video.setAttribute("src", src) : video.removeAttribute("src"); video.load(); }
+  const tv = $("thumbVid");
+  if (src !== tv.getAttribute("src")) { src ? tv.setAttribute("src", src) : tv.removeAttribute("src"); tv.load(); }
+  renderTabs();
+  return q;
+}
+
+// ---- Öğretmen: giriş ----
+function showTools() { document.body.classList.add("teacher"); $("tools").hidden = false; $("edit").hidden = $("resBtn").hidden = !QID; $("teacherBtn").textContent = "Öğretmen çıkışı"; }
+$("teacherBtn").onclick = () => {
+  if (TOKEN) { sessionStorage.removeItem("wt"); location.reload(); return; }
+  $("login").hidden = !$("login").hidden; if (!$("login").hidden) { $("pw").focus(); reveal("login"); }
+};
+const doLogin = async () => {
+  TOKEN = $("pw").value;
+  try {
+    await api("/api/login", "POST", {});
+    sessionStorage.setItem("wt", TOKEN); $("pw").value = ""; $("login").hidden = true; $("lmsg").textContent = "";
+    showTools();
+    if (!QID) noQuiz(); else gate(); // giriş yapınca isim kapısı kalkar, önizleme moduna geçilir
+  } catch (e) { TOKEN = ""; $("lmsg").textContent = e.message; }
+};
+$("loginGo").onclick = doLogin;
+$("pw").onkeydown = e => { if (e.key === "Enter") doLogin(); };
+
+// Panel düğmelerinin basılı durumu panellerin açık/kapalı halinden okunur
+const NAV = [["quizzesBtn", "quizzes"], ["edit", "editor"], ["resBtn", "results"]];
+const syncNav = () => NAV.forEach(([b, p]) => $(b).setAttribute("aria-pressed", String(!$(p).hidden)));
+NAV.forEach(([, p]) => new MutationObserver(syncNav).observe($(p), { attributes: true, attributeFilter: ["hidden"] }));
+
+// ---- Öğretmen: quiz listesi ----
+async function openQuizzes() {
+  if (draftPreview) await exitDraftPreview();
+  $("quizzes").hidden = false; $("editor").hidden = $("results").hidden = true; $("qmsg").textContent = ""; reveal("quizzes");
+  try {
+    const qs = await api("/api/quizzes");
+    $("qzTable").innerHTML = qs.length ? `<table><thead><tr><th>Quiz</th><th>Soru</th><th>Video</th><th>Deneme</th><th></th></tr></thead><tbody>` + qs.map(q => `<tr>
+      <td><strong>${esc(q.title)}</strong>${q.id === QID ? '<span class="pill">açık</span>' : ""}</td>
+      <td data-label="Soru">${q.count}</td><td data-label="Video">${q.hasVideo ? "var" : "yok"}</td><td data-label="Deneme">${q.attempts}</td>
+      <td><div class="acts"><button class="btn" data-a="open" data-id="${esc(q.id)}">Aç</button>
+        <button class="btn" data-a="link" data-id="${esc(q.id)}">Öğrenci bağlantısı</button></div></td>
+      <td class="danger-cell"><div class="acts danger"><button class="btn danger" data-a="del" data-id="${esc(q.id)}">${icon("trash")}Sil</button></div></td></tr>`).join("") + "</tbody></table>"
+      : "<p>Henüz quiz yok. Yukarıdan bir başlık yazıp oluştur.</p>";
+  } catch (e) { $("qmsg").textContent = e.message; }
+}
+const noQuiz = () => { openQuizzes(); showCard(`<h2>Quiz seçilmedi</h2><p>Aşağıdaki listeden bir quiz aç ya da yeni bir tane oluştur.</p>`); };
+$("quizzesBtn").onclick = () => $("quizzes").hidden ? openQuizzes() : ($("quizzes").hidden = true);
+$("qzNew").onclick = async () => {
+  try { location.search = "?q=" + enc((await api("/api/quizzes", "POST", { title: $("qzTitle").value })).id); }
+  catch (e) { $("qmsg").textContent = e.message; }
+};
+$("qzTable").onclick = async e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const id = b.dataset.id;
+  if (b.dataset.a === "open") location.search = "?q=" + enc(id);
+  if (b.dataset.a === "link") copyLink(id, b);
+  if (b.dataset.a === "del" && await askConfirm({ title: "Quiz silinsin mi?", body: "Bu quiz, videosu ve tüm öğrenci sonuçları kalıcı olarak silinir. Geri alınamaz." })) {
+    try { await api("/api/quiz?id=" + enc(id), "DELETE"); showToast("Quiz silindi", "ok"); id === QID ? (location.search = "") : openQuizzes(); }
+    catch (e) { $("qmsg").textContent = e.message; }
+  }
+};
+
+// ---- Öğretmen: soru düzenleme ve video yükleme ----
+function optRowHtml(val, k, correct, total) {
+  const on = k === correct, letter = "ABCDEFGHIJ"[k] || String(k + 1);
+  return `<div class="opt-item">
+    <button type="button" class="opt-pick" aria-pressed="${on}" aria-label="${letter} şıkkını doğru yap">${on ? icon("check") : letter}</button>
+    <input class="opt-in" value="${esc(val)}" maxlength="200" placeholder="${letter} şıkkı" aria-label="${letter} şıkkı metni">
+    <button type="button" class="opt-rm" aria-label="${letter} şıkkını sil"${total <= 2 ? " disabled" : ""}>${icon("x")}</button>
+  </div>`;
+}
+function syncOptionRow(row) {
+  const items = [...row.querySelectorAll(".opt-item")];
+  if (!items.some(it => it.querySelector(".opt-pick").getAttribute("aria-pressed") === "true") && items[0]) {
+    items[0].querySelector(".opt-pick").setAttribute("aria-pressed", "true");
+  }
+  items.forEach((it, k) => {
+    const letter = "ABCDEFGHIJ"[k] || String(k + 1), pick = it.querySelector(".opt-pick"), on = pick.getAttribute("aria-pressed") === "true";
+    pick.innerHTML = on ? icon("check") : letter;
+    pick.setAttribute("aria-label", `${letter} şıkkını doğru yap`);
+    const inp = it.querySelector(".opt-in"); inp.placeholder = `${letter} şıkkı`; inp.setAttribute("aria-label", `${letter} şıkkı metni`);
+    const rm = it.querySelector(".opt-rm"); rm.disabled = items.length <= 2; rm.setAttribute("aria-label", `${letter} şıkkını sil`);
+  });
+  const addB = row.querySelector(".opt-add"); if (addB) addB.disabled = items.length >= 10;
+}
+function syncSummary(row) {
+  const t = Number(row.querySelector(".t")?.value), q = (row.querySelector(".qq")?.value || "").trim();
+  row.querySelector(".qtime").textContent = Number.isFinite(t) && t >= 0 ? fmtT(t) : "0:00";
+  const prev = row.querySelector(".qprev");
+  prev.textContent = q || "Soru metni girilmedi";
+  prev.classList.toggle("empty", !q);
+}
+function syncToggleAll() {
+  const rows = [...document.querySelectorAll("#qlist details.qrow")], allOpen = rows.length > 0 && rows.every(r => r.open);
+  $("toggleAllQ").setAttribute("aria-expanded", String(allOpen));
+  $("toggleAllQ").textContent = allOpen ? "Hepsini kapat" : "Hepsini aç";
+}
+function drawEditor(d, openIdx = -1) {
+  $("qtitle").value = d.title;
+  $("vidInfo").textContent = d.videoName || (d.video ? "yüklü" : "henüz yok");
+  if (d.captionsName !== undefined) {
+    $("capInfo").textContent = d.captionsName || "yok";
+    $("cdel").hidden = !d.captionsName;
+  }
+  const openSet = openIdx >= 0 ? new Set([openIdx]) : new Set([...document.querySelectorAll("#qlist details.qrow")].flatMap((r, i) => r.open ? [i] : []));
+  $("qlist").innerHTML = d.questions.map((q, i) => {
+    const opts = q.options && q.options.length >= 2 ? q.options : ["", ""];
+    const cor = Math.max(0, Math.min(opts.length - 1, q.correct || 0));
+    const isOpen = openIdx >= 0 ? i === openIdx : (d.questions.length === 1 || openSet.has(i));
+    const tVal = Number(q.time), qTxt = (q.q || "").trim();
+    return `<details class="qrow u${i % UNITS}"${isOpen ? " open" : ""}>
+      <summary class="qsum">
+        <svg class="ic qchev" aria-hidden="true"><use href="#i-chev"/></svg>
+        <span class="qn" style="width:30px;height:30px;font-size:15px">${i + 1}</span>
+        <span class="qtime">${Number.isFinite(tVal) && tVal >= 0 ? fmtT(tVal) : "0:00"}</span>
+        <span class="qprev${qTxt ? "" : " empty"}">${esc(qTxt || "Soru metni girilmedi")}</span>
+        <button type="button" class="btn try">Önizle</button>
+      </summary>
+      <div class="qbody">
+        <div class="pair">
+          <div><label for="t${i}">Videoda çıkacağı saniye</label><input id="t${i}" class="t" type="number" min="0" step="0.1" value="${esc(q.time)}"></div>
+          <button type="button" class="btn now">Şu anki saniyeyi al</button>
+          <canvas class="qthumb" width="160" height="90" hidden aria-hidden="true"></canvas>
+        </div>
+        <label for="q${i}">Soru metni</label><input id="q${i}" class="qq" value="${esc(q.q)}">
+        <span class="field-label">Şıklar ve doğru cevap</span>
+        <div class="opt-list">${opts.map((o, k) => optRowHtml(o, k, cor, opts.length)).join("")}</div>
+        <div class="opt-foot">
+          <button type="button" class="btn opt-add"${opts.length >= 10 ? " disabled" : ""}>${icon("plus")}Şık ekle</button>
+          <span class="opt-hint">Doğru şıkkı soldaki harfe basarak seç</span>
+        </div>
+        <div class="fb-grid">
+          <div><label for="k${i}">Doğru cevap dönütü</label><input id="k${i}" class="ok" value="${esc(q.ok)}"></div>
+          <div><label for="b${i}">Yanlış cevap dönütü</label><input id="b${i}" class="bad" value="${esc(q.bad)}"></div>
+        </div>
+        <div class="qfoot"><button type="button" class="btn danger del">${icon("trash")}Bu soruyu sil</button></div>
+      </div>
+    </details>`;
+  }).join("");
+  syncToggleAll();
+  markCues();
+  queueAllThumbs();
+}
+function readDraft() {
+  return { title: $("qtitle").value.trim(), questions: [...document.querySelectorAll("#qlist details.qrow")].map(r => {
+    const items = [...r.querySelectorAll(".opt-item")];
+    const cor = Math.max(0, items.findIndex(it => it.querySelector(".opt-pick").getAttribute("aria-pressed") === "true"));
+    return {
+      time: +r.querySelector(".t").value, q: r.querySelector(".qq").value.trim(),
+      options: items.map(it => it.querySelector(".opt-in").value.trim()).filter(Boolean),
+      correct: cor, ok: r.querySelector(".ok").value.trim(), bad: r.querySelector(".bad").value.trim(),
+    };
+  }) };
+}
+function validateDraft() {
+  $("editor").querySelectorAll('[aria-invalid="true"]').forEach(el => el.removeAttribute("aria-invalid"));
+  const rows = [...document.querySelectorAll("#qlist details.qrow")];
+  if (!rows.length) throw new Error("Önizlemek için en az bir soru ekle.");
+  if (rows.length > 100) throw new Error("En fazla 100 soru eklenebilir.");
+  const fail = (el, msg) => {
+    const det = el.closest("details.qrow"); if (det) det.open = true;
+    syncToggleAll(); el.setAttribute("aria-invalid", "true"); el.focus(); throw new Error(msg);
+  };
+  return rows.map((r, i) => {
+    const n = i + 1;
+    const tEl = r.querySelector(".t"), rawT = tEl.value.trim(), t = Number(rawT);
+    if (rawT === "" || !Number.isFinite(t) || t < 0 || t > 86400) fail(tEl, `Soru ${n}: geçerli bir saniye gir (0–86400).`);
+    const qEl = r.querySelector(".qq"), q = qEl.value.trim().slice(0, 300);
+    if (!q) fail(qEl, `Soru ${n}: soru metni boş olamaz.`);
+    const items = [...r.querySelectorAll(".opt-item")];
+    if (items.length < 2 || items.length > 10) fail(items[0]?.querySelector(".opt-in") || qEl, `Soru ${n}: 2 ile 10 arasında şık olmalı.`);
+    const options = items.map((it, k) => {
+      const inp = it.querySelector(".opt-in"), val = inp.value.trim().slice(0, 200);
+      if (!val) fail(inp, `Soru ${n}: ${"ABCDEFGHIJ"[k] || k + 1} şıkkı boş olamaz.`);
+      return val;
+    });
+    const cor = items.findIndex(it => it.querySelector(".opt-pick").getAttribute("aria-pressed") === "true");
+    if (cor < 0 || cor >= options.length) fail(items[0].querySelector(".opt-pick"), `Soru ${n}: doğru şık seçilmeli.`);
+    return {
+      rowIdx: i, time: t, q, options, correct: cor,
+      ok: (r.querySelector(".ok").value.trim() || "Doğru!").slice(0, 300),
+      bad: (r.querySelector(".bad").value.trim() || "Tekrar dene.").slice(0, 300),
+    };
+  }).sort((a, b) => a.time - b.time || a.rowIdx - b.rowIdx);
+}
+function startDraftPreview(rowIdx = -1) {
+  if (!TOKEN) return;
+  if (!HASVIDEO) { $("msg").textContent = "Önizlemek için önce bir video yükle."; return; }
+  let sorted;
+  try { sorted = validateDraft(); } catch (e) { $("msg").textContent = e.message; return; }
+  $("msg").textContent = "";
+  replay = null; clearInterval(timer);
+  RUSED.clear(); draftPreview = true; QUESTIONS = sorted; attempt = "preview"; asking = false; curQ = -1;
+  $("overlay").classList.remove("on"); $("play").classList.remove("asking");
+  if (rowIdx >= 0) {
+    const qi = QUESTIONS.findIndex(q => q.rowIdx === rowIdx);
+    done.clear(); for (let k = 0; k < qi; k++) done.add(k);
+    video.currentTime = Math.max(0, QUESTIONS[qi].time - 6);
+  } else {
+    done.clear();
+    video.currentTime = 0;
+  }
+  renderTabs(); renderStatus();
+  if (matchMedia("(max-width:999px)").matches) $("play").scrollIntoView({ behavior: calm(), block: "start" });
+  video.play().catch(() => {});
+  tick();
+}
+async function exitDraftPreview() {
+  if (!draftPreview) return;
+  draftPreview = false; replay = null; clearInterval(timer); video.pause();
+  document.body.classList.remove("draft-preview");
+  await loadQuiz(); gate();
+}
+
+// ---- Görev C: soru saniyesindeki video karesi (en çok 1 kare / 300 ms) ----
+const thumbPending = new Map();
+let thumbRunning = false, thumbTimer = null;
+function queueThumb(row) {
+  if (!row || !row.isConnected || !HASVIDEO) return;
+  const t = Number(row.querySelector(".t")?.value);
+  const cv = row.querySelector(".qthumb");
+  if (!Number.isFinite(t) || t < 0) { if (cv) cv.hidden = true; return; }
+  thumbPending.set(row, t);
+  pumpThumbs();
+}
+function queueAllThumbs() {
+  thumbPending.clear();
+  if (!HASVIDEO) { document.querySelectorAll(".qthumb").forEach(c => c.hidden = true); return; }
+  document.querySelectorAll("#qlist .qrow").forEach(r => queueThumb(r));
+}
+async function pumpThumbs() {
+  if (thumbRunning) return;
+  thumbRunning = true;
+  try {
+    const tv = $("thumbVid");
+    while (thumbPending.size) {
+      const [row, t] = thumbPending.entries().next().value;
+      thumbPending.delete(row);
+      const cv = row.querySelector(".qthumb");
+      if (!row.isConnected || !cv || !tv.getAttribute("src")) continue;
+      try {
+        if (tv.readyState < 1) {
+          await new Promise((res, rej) => {
+            const to = setTimeout(() => { tv.removeEventListener("loadedmetadata", ok); tv.removeEventListener("error", err); rej(); }, 3000);
+            const ok = () => { clearTimeout(to); tv.removeEventListener("error", err); res(); };
+            const err = () => { clearTimeout(to); tv.removeEventListener("loadedmetadata", ok); rej(); };
+            tv.addEventListener("loadedmetadata", ok, { once: true });
+            tv.addEventListener("error", err, { once: true });
+          });
+        }
+        const dur = Number.isFinite(tv.duration) ? tv.duration : 0;
+        const target = dur > 0 ? Math.min(Math.max(0, t), Math.max(0, dur - 0.05)) : Math.max(0, t);
+        if (Math.abs(tv.currentTime - target) >= 0.02 || tv.readyState < 2) {
+          await new Promise((res, rej) => {
+            const to = setTimeout(() => { tv.removeEventListener("seeked", ok); rej(); }, 2000);
+            const ok = () => { clearTimeout(to); res(); };
+            tv.addEventListener("seeked", ok, { once: true });
+            tv.currentTime = target;
+          });
+        }
+        cv.getContext("2d").drawImage(tv, 0, 0, cv.width, cv.height);
+        cv.hidden = false;
+      } catch {
+        cv.hidden = true;
+      }
+      await new Promise(r => setTimeout(r, 300));
+    }
+  } finally {
+    thumbRunning = false;
+    if (thumbPending.size) pumpThumbs();
+  }
+}
+
+// ---- Görev B: yüklenen videoda sessiz bölüm uyarısı ----
+const AUDIO_MAX = 200 * 1024 * 1024;
+function showAudioNotice(text, warn = false) {
+  const el = $("audioWarn");
+  if (!text) { el.hidden = true; el.textContent = ""; return; }
+  el.hidden = false;
+  el.className = "notice" + (warn ? " warn" : "");
+  el.innerHTML = icon(warn ? "warn" : "vol") + "<span></span>";
+  el.lastChild.textContent = text;
+}
+async function checkVideoAudio(sourceFile = null, manual = false) {
+  let ctx;
+  try {
+    let buf;
+    if (sourceFile) {
+      if (sourceFile.size > AUDIO_MAX) { showAudioNotice("Video 200 MB'den büyük, ses kontrolü yapılmadı.", false); return; }
+      showAudioNotice("Ses kontrol ediliyor…", false);
+      buf = await sourceFile.arrayBuffer();
+    } else {
+      const src = video.getAttribute("src");
+      if (!src) { if (manual) showAudioNotice("Önce bir video yükle.", false); return; }
+      showAudioNotice("Ses kontrol ediliyor…", false);
+      const head = await fetch(src, { headers: { Range: "bytes=0-0" } });
+      const cr = head.headers.get("content-range") || "";
+      const m = cr.match(/\/(\d+)$/);
+      const total = m ? Number(m[1]) : Number(head.headers.get("content-length") || 0);
+      if (total > AUDIO_MAX) { showAudioNotice("Video 200 MB'den büyük, ses kontrolü yapılmadı.", false); return; }
+      const full = await fetch(src);
+      if (!full.ok) throw new Error("fetch");
+      buf = await full.arrayBuffer();
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) throw new Error("no AudioContext");
+    ctx = new AC();
+    const ab = await ctx.decodeAudioData(buf.slice(0));
+    const sr = ab.sampleRate, win10 = Math.max(1, Math.floor(sr * 10)), win1 = Math.max(1, Math.floor(sr));
+    const thresh = 10 ** (-50 / 20);
+    const chans = Array.from({ length: ab.numberOfChannels }, (_, c) => ab.getChannelData(c));
+    const rmsSpan = (a, b) => {
+      let best = 0;
+      for (const ch of chans) {
+        let sum = 0;
+        for (let i = a; i < b; i++) sum += ch[i] * ch[i];
+        const r = Math.sqrt(sum / Math.max(1, b - a));
+        if (r > best) best = r;
+      }
+      return best;
+    };
+    const silent10 = [];
+    for (let s = 0, w = 0; s < ab.length; s += win10, w++) {
+      const e = Math.min(ab.length, s + win10);
+      silent10.push({ s, e, silent: (e - s) >= sr * 2 && rmsSpan(s, e) < thresh });
+      if (w % 12 === 11) await new Promise(r => setTimeout(r, 0));
+    }
+    const ranges = [];
+    for (let i = 0; i < silent10.length; i++) {
+      if (!silent10[i].silent) continue;
+      let j = i;
+      while (j + 1 < silent10.length && silent10[j + 1].silent) j++;
+      let startS = Math.round(silent10[i].s / sr), endS = Math.round(silent10[j].e / sr);
+      while (startS > 0 && rmsSpan((startS - 1) * win1, startS * win1) < thresh) startS--;
+      while (endS * win1 < ab.length && rmsSpan(endS * win1, Math.min(ab.length, (endS + 1) * win1)) < thresh) endS++;
+      if (endS - startS > 20) ranges.push(`${fmtT(startS)} - ${fmtT(endS)}`);
+      i = j;
+    }
+    if (ranges.length) {
+      showAudioNotice(`${ranges.join(", ")} arası ses çok düşük görünüyor. Bu aralıktan soru koymadan önce kontrol et.`, true);
+    } else if (manual) {
+      showAudioNotice("Ses kontrolü tamamlandı: 20 sn üzeri sessiz bölüm bulunmadı.", false);
+    } else {
+      showAudioNotice("", false);
+    }
+  } catch {
+    if (manual) showAudioNotice("Ses kontrolü bu video için yapılamadı.", false);
+    else showAudioNotice("", false);
+  } finally {
+    if (ctx) ctx.close().catch(() => {});
+  }
+}
+
+$("edit").onclick = async () => {
+  $("editor").hidden = !$("editor").hidden;
+  if ($("editor").hidden) { if (draftPreview) await exitDraftPreview(); return; }
+  $("results").hidden = $("quizzes").hidden = true; $("msg").textContent = ""; $("vprog").textContent = ""; showAudioNotice("", false);
+  try { drawEditor(await api("/api/quiz?full=1&id=" + enc(QID))); } catch (e) { $("msg").textContent = e.message; }
+  activeRow = null; loadTranscript(); reveal("editor");
+};
+$("add").onclick = () => {
+  const d = readDraft(); d.questions.push({ time: Math.floor(video.currentTime || 0), q: "", options: ["", ""], correct: 0, ok: "", bad: "" });
+  drawEditor({ ...d, videoName: $("vidInfo").textContent }, d.questions.length - 1);
+  const row = $("qlist").lastElementChild;
+  if (row) { setActive(row); row.querySelector(".qq").focus(); }
+};
+$("previewAll").onclick = () => startDraftPreview(-1);
+$("toggleAllQ").onclick = () => {
+  const rows = [...document.querySelectorAll("#qlist details.qrow")], open = !rows.every(r => r.open);
+  rows.forEach(r => r.open = open);
+  syncToggleAll();
+};
+$("copyLinkEd").onclick = e => copyLink(QID, e.currentTarget);
+$("audioCheck").onclick = () => checkVideoAudio($("vfile").files[0] || null, true);
+$("qlist").addEventListener("toggle", e => { if (e.target.matches("details.qrow")) syncToggleAll(); }, true);
+$("qlist").addEventListener("input", e => {
+  if (e.target.hasAttribute("aria-invalid")) e.target.removeAttribute("aria-invalid");
+  const row = e.target.closest("details.qrow"); if (!row) return;
+  if (e.target.classList.contains("t") || e.target.classList.contains("qq")) syncSummary(row);
+  if (e.target.classList.contains("t")) {
+    clearTimeout(thumbTimer);
+    thumbTimer = setTimeout(() => queueThumb(row), 300);
+  }
+});
+$("qlist").onclick = e => {
+  const row = e.target.closest("details.qrow"); if (!row) return;
+  if (e.target.closest(".try")) { e.preventDefault(); e.stopPropagation(); startDraftPreview([...$("qlist").children].indexOf(row)); return; }
+  if (e.target.closest(".now")) { row.querySelector(".t").value = Math.round((video.currentTime || 0) * 10) / 10; syncSummary(row); markCues(); queueThumb(row); } // cümle sonu için 0,1 sn hassasiyet
+  if (e.target.closest(".opt-pick")) {
+    row.querySelectorAll(".opt-pick").forEach(b => b.setAttribute("aria-pressed", "false"));
+    e.target.closest(".opt-pick").setAttribute("aria-pressed", "true");
+    syncOptionRow(row);
+    return;
+  }
+  if (e.target.closest(".opt-add")) {
+    const list = row.querySelector(".opt-list"), n = list.children.length;
+    if (n >= 10) return;
+    list.insertAdjacentHTML("beforeend", optRowHtml("", n, -1, n + 1));
+    syncOptionRow(row);
+    list.lastElementChild.querySelector(".opt-in").focus();
+    return;
+  }
+  if (e.target.closest(".opt-rm")) {
+    const list = row.querySelector(".opt-list");
+    if (list.children.length <= 2) return;
+    e.target.closest(".opt-item").remove();
+    syncOptionRow(row);
+    return;
+  }
+  if (e.target.closest(".del")) { const d = readDraft(); d.questions.splice([...$("qlist").children].indexOf(row), 1); drawEditor({ ...d, videoName: $("vidInfo").textContent }); }
+};
+$("save").onclick = async () => {
+  try {
+    await api("/api/quiz?id=" + enc(QID), "PUT", readDraft()); // sunucu da doğrular
+    draftPreview = false; replay = null; document.body.classList.remove("draft-preview");
+    await loadQuiz(); gate();
+    $("editor").hidden = true;
+    showToast("Sorular kaydedildi", "ok");
+  } catch (e) { $("msg").textContent = e.message; }
+};
+
+// Sorular .json olarak dışa/içe aktarılır: başka quiz'e taşımak ya da hazır hazırlanmış soruları yüklemek için
+$("exp").onclick = () => { const d = readDraft(); download(new Blob([JSON.stringify(d, null, 1)], { type: "application/json" }), (d.title || "quiz").replace(/[^\p{L}\p{N}]+/gu, "_") + ".json"); };
+$("impBtn").onclick = () => $("imp").click();
+$("imp").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.questions)) throw new Error("dosyada soru listesi yok");
+    drawEditor({ title: d.title || $("qtitle").value, videoName: $("vidInfo").textContent, questions: d.questions.map(q => ({
+      time: q.time ?? 0, q: q.q ?? "", options: q.options ?? ["", ""], correct: q.correct ?? 0, ok: q.ok ?? "", bad: q.bad ?? "" })) });
+    $("msg").textContent = "";
+    showToast("Sorular içe aktarıldı; kontrol edip kaydet.", "ok");
+  } catch (err) { $("msg").textContent = "Dosya okunamadı: " + err.message; }
+  e.target.value = "";
+};
+
+$("cpick").onclick = () => $("cfile").click();
+$("cfile").onchange = async () => {
+  const f = $("cfile").files[0], bar = $("cprog");
+  if (!f) return;
+  if (f.size > 300 * 1024) { bar.textContent = "En fazla 300 KB."; $("cfile").value = ""; return; }
+  bar.textContent = "Yükleniyor…";
+  try {
+    await api("/api/captions?id=" + enc(QID), "PUT", { vtt: toVtt(await f.text()), name: f.name });
+    bar.textContent = ""; $("capInfo").textContent = f.name; $("cdel").hidden = false;
+    await loadQuiz(); gate(); loadTranscript();
+    showToast("Altyazı yüklendi", "ok");
+  } catch (e) { bar.textContent = "Hata: " + e.message; }
+  $("cfile").value = "";
+};
+$("cdel").onclick = async () => {
+  if (!await askConfirm({ title: "Altyazı kaldırılsın mı?", body: "Bu quiz'in altyazısı ve transkript görünümü kaldırılacak.", okText: "Kaldır" })) return;
+  try { await api("/api/captions?id=" + enc(QID), "DELETE"); $("capInfo").textContent = "yok"; $("cdel").hidden = true; $("cprog").textContent = ""; await loadQuiz(); gate(); loadTranscript(); showToast("Altyazı kaldırıldı", "ok"); }
+  catch (e) { $("cprog").textContent = "Hata: " + e.message; }
+};
+
+// Büyük dosyalar için 16 MB'lık parçalarla yükleme (Cloudflare tek istekte 100 MB sınırı koyar)
+async function uploadVideo(f) {
+  const CH = 16 * 1024 * 1024, bar = $("vprog");
+  if (!f) return;
+  if (f.size > CH * 100) { bar.textContent = "En fazla 1,6 GB."; return; }
+  $("vpick").disabled = true; bar.textContent = "Başlıyor…";
+  let up;
+  try {
+    up = await api("/api/upload/start", "POST", { quiz: QID, type: f.type });
+    const parts = [];
+    for (let n = 1, off = 0; off < f.size; n++, off += CH) {
+      const r = await fetch(`/api/upload/part?key=${enc(up.key)}&uploadId=${enc(up.uploadId)}&n=${n}`, { method: "PUT", headers: { "X-Teacher": TOKEN }, body: f.slice(off, off + CH) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Yükleme hatası " + r.status);
+      parts.push(j);
+      bar.textContent = `%${Math.round(Math.min(off + CH, f.size) / f.size * 100)}`;
+    }
+    await api("/api/upload/complete", "POST", { quiz: QID, key: up.key, uploadId: up.uploadId, parts, name: f.name });
+    bar.textContent = "Yüklendi."; $("vidInfo").textContent = f.name;
+    await loadQuiz(); gate();
+    queueAllThumbs();
+    checkVideoAudio(f, false);
+    showToast("Video yüklendi", "ok");
+  } catch (e) {
+    bar.textContent = "Hata: " + e.message;
+    if (up) api(`/api/upload?key=${enc(up.key)}&uploadId=${enc(up.uploadId)}`, "DELETE").catch(() => {});
+  }
+  $("vpick").disabled = false;
+  $("vfile").value = "";
+}
+$("vpick").onclick = () => $("vfile").click();
+$("vfile").onchange = () => uploadVideo($("vfile").files[0]);
+const vDrop = document.querySelector('.media-row[data-drop="video"]');
+vDrop.addEventListener("dragover", e => { e.preventDefault(); vDrop.classList.add("drag"); });
+vDrop.addEventListener("dragleave", () => vDrop.classList.remove("drag"));
+vDrop.addEventListener("drop", e => { e.preventDefault(); vDrop.classList.remove("drag"); const f = e.dataTransfer?.files?.[0]; if (f) uploadVideo(f); });
+
+// ---- Öğretmen: sonuçlar ve raporlar ----
+let RS = [];
+const fmt = t => new Date(t * 1000).toLocaleString("tr-TR");
+const answersOf = r => Object.entries(r.answers).sort((a, b) => a[0] - b[0]).map(([, a]) => a);
+const stat = r => { const a = Object.values(r.answers); return { first: a.filter(x => x.first).length, n: a.length, tries: a.reduce((s, x) => s + x.tries, 0) }; };
+async function loadResults() {
+  $("rmsg").textContent = "";
+  try { RS = (await api("/api/results?quiz=" + enc(QID))).sort((a, b) => b.started - a.started); } catch (e) { $("rmsg").textContent = e.message; return; }
+  const fin = RS.filter(r => r.finished).length;
+  const avg = RS.length ? Math.round(RS.reduce((acc, r) => { const s = stat(r); return acc + (s.n ? s.first / s.n : 0); }, 0) / RS.length * 100) : 0;
+  $("resStats").innerHTML = RS.length ? `<div class="stats-bar">
+    <div class="stat-cell"><div class="stat-k">Katılan</div><div class="stat-v">${RS.length}</div></div>
+    <div class="stat-cell"><div class="stat-k">Bitiren</div><div class="stat-v">${fin}</div></div>
+    <div class="stat-cell"><div class="stat-k">İlk deneme ort.</div><div class="stat-v">%${avg}</div></div>
+  </div>` : "";
+  $("resTable").innerHTML = RS.length ? `<table><thead><tr><th>Öğrenci</th><th>Başlangıç</th><th>Durum</th><th>İlk denemede doğru</th><th>Ayrıntı</th><th>Rapor</th></tr></thead><tbody>` +
+    RS.map((r, i) => {
+      const s = stat(r), pct = s.n ? Math.round(s.first / s.n * 100) : 0, ans = answersOf(r);
+      return `<tr><td><strong>${esc(r.name)}</strong></td><td data-label="Başlangıç">${fmt(r.started)}</td><td data-label="Durum">${r.finished ? "Bitirdi" : "Devam ediyor"}</td>
+      <td data-label="İlk denemede doğru">${s.first} / ${s.n}<span class="acc-bar" aria-hidden="true"><span class="acc-fill" style="width:${pct}%"></span></span></td>
+      <td data-label="Ayrıntı">${ans.length ? `<details class="res-det"><summary>${ans.length} soru ayrıntısı</summary><div class="res-items">${ans.map(a =>
+        `<small>${esc(a.q)}: ${a.revealed ? "3 tekrar dinlemeden sonra cevap otomatik açıldı" : a.done ? (a.first ? "ilk denemede doğru" : a.tries + ". denemede doğru") : (a.tries + " yanlış, tamamlamadı")}${a.replays ? ` · ${a.replays} kez tekrar dinledi` : ""}</small>`).join("")}</div></details>` : "<small>-</small>"}</td>
+      <td><div class="acts"><button type="button" class="btn" data-r="${i}" data-f="docx">${icon("doc")}Word</button><button type="button" class="btn" data-r="${i}" data-f="pdf">${icon("doc")}PDF</button></div></td></tr>`;
+    }).join("") + "</tbody></table>"
+    : "<p>Henüz kayıt yok.</p>";
+}
+$("resBtn").onclick = async () => { $("results").hidden = !$("results").hidden; if (!$("results").hidden) { if (draftPreview) await exitDraftPreview(); $("editor").hidden = $("quizzes").hidden = true; reveal("results"); loadResults(); } };
+$("resRefresh").onclick = loadResults;
+$("resClear").onclick = async () => {
+  if (!await askConfirm({ title: "Tüm sonuçlar silinsin mi?", body: "Bu quiz'in tüm öğrenci kayıtları kalıcı olarak silinir. Geri alınamaz." })) return;
+  try { await api("/api/results?quiz=" + enc(QID), "DELETE"); loadResults(); showToast("Sonuçlar silindi", "ok"); } catch (e) { $("rmsg").textContent = e.message; }
+};
+function download(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+$("resCsv").onclick = () => {
+  // Öğrenci adı Excel'de formül olarak çalışmasın diye = + - @ ile başlayanların önüne ' konur
+  const cell = v => { v = String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  const rows = [["Ad", "Başlangıç", "Bitirdi", "İlk denemede doğru", "Yanıtlanan soru", "Toplam deneme"],
+    ...RS.map(r => { const s = stat(r); return [r.name, fmt(r.started), r.finished ? "evet" : "hayır", s.first, s.n, s.tries]; })];
+  download(new Blob(["﻿" + rows.map(r => r.map(cell).join(",")).join("\n")], { type: "text/csv" }), "watchish-sonuclar.csv");
+};
+
+// Rapor içeriği: [tür, metin] çiftleri; Word ve PDF aynı içeriği kullanır
+function reportBlocks(r) {
+  const s = stat(r), wrong = answersOf(r).filter(a => !a.first);
+  const out = [["h", `${r.name} — ${QTITLE}`], ["p", `Tarih: ${fmt(r.started)} · Durum: ${r.finished ? "Bitirdi" : "Tamamlamadı"}`],
+    ["p", `İlk denemede doğru: ${s.first} / ${s.n}`],
+    ["h2", wrong.length ? "İlk denemede doğru yapamadığı sorular" : "Tüm sorular ilk denemede doğru"]];
+  wrong.forEach((a, i) => out.push(["b", `${i + 1}. ${a.q}`],
+    ["p", `Verdiği yanlış cevap(lar): ${(a.wrong || []).join("; ") || "-"}`],
+    ["p", `Doğru cevap: ${a.answer || "-"}${a.revealed ? " (3 tekrar dinlemeden sonra otomatik açıldı)" : a.done ? "" : " (soruyu tamamlamadı)"}`],
+    ["p", `Tekrar dinleme: ${a.replays || 0} kez`]));
+  return out;
+}
+// PDF: yazdırma penceresi açılır, "PDF olarak kaydet" seçilir (Türkçe karakterleri tarayıcı doğru basar)
+function printReport(r) {
+  const w = window.open("", "_blank");
+  if (!w) { $("rmsg").textContent = "Açılır pencere engellendi; izin verip tekrar dene."; return; }
+  const html = reportBlocks(r).map(([t, s]) => t === "h" ? `<h1>${esc(s)}</h1>` : t === "h2" ? `<h2>${esc(s)}</h2>` : `<p>${t === "b" ? `<b>${esc(s)}</b>` : esc(s)}</p>`).join("");
+  w.document.write(`<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><title>${esc(r.name)} raporu</title><style>body{font-family:system-ui,sans-serif;max-width:700px;margin:30px auto;line-height:1.5}h1{font-size:1.4rem}h2{font-size:1.1rem;margin-top:1.4em}p{margin:.3em 0}</style><body>${html}</body></html>`);
+  w.document.close(); w.focus(); w.print();
+}
+// Word: kütüphanesiz, en küçük geçerli .docx (sıkıştırmasız zip içinde 3 XML dosyası)
+const xml = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const crc32 = buf => { let c = 0xFFFFFFFF; for (const b of buf) { c ^= b; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xEDB88320 : c >>> 1; } return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipStore(files, type) {
+  const te = new TextEncoder(), parts = [], central = []; let off = 0;
+  const dv = n => new DataView(new ArrayBuffer(n));
+  for (const [name, text] of Object.entries(files)) {
+    const n = te.encode(name), d = te.encode(text), crc = crc32(d), L = d.length;
+    const lh = dv(30); lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(12, 33, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, L, true); lh.setUint32(22, L, true); lh.setUint16(26, n.length, true);
+    const ch = dv(46); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(14, 33, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, L, true); ch.setUint32(24, L, true); ch.setUint16(28, n.length, true); ch.setUint32(42, off, true);
+    parts.push(lh, n, d); central.push(ch, n); off += 30 + n.length + L;
+  }
+  const cdSize = central.reduce((s, x) => s + x.byteLength, 0), cnt = Object.keys(files).length;
+  const end = dv(22); end.setUint32(0, 0x06054b50, true); end.setUint16(8, cnt, true); end.setUint16(10, cnt, true); end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...central, end], { type });
+}
+function docxBlob(blocks) {
+  const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const para = ([t, s]) => { const bold = t !== "p", sz = { h: 36, h2: 28 }[t];
+    return `<w:p><w:pPr><w:spacing w:after="${bold ? 120 : 60}"/></w:pPr><w:r><w:rPr>${bold ? "<w:b/>" : ""}${sz ? `<w:sz w:val="${sz}"/>` : ""}</w:rPr><w:t xml:space="preserve">${xml(s)}</w:t></w:r></w:p>`; };
+  return zipStore({
+    "[Content_Types].xml": `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`,
+    "_rels/.rels": `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`,
+    "word/document.xml": `${head}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${blocks.map(para).join("")}</w:body></w:document>`,
+  }, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+}
+$("resTable").onclick = e => {
+  const b = e.target.closest("button[data-r]"); if (!b) return;
+  const r = RS[+b.dataset.r];
+  if (b.dataset.f === "pdf") printReport(r);
+  else download(docxBlob(reportBlocks(r)), `${r.name.replace(/[^\p{L}\p{N}]+/gu, "_")}-rapor.docx`);
+};
+
+// Tam ekran video yerine oynatıcı + soru kartını birlikte kapsar; böylece sorular görünür kalır
+$("fs").onclick = () => document.fullscreenElement ? document.exitFullscreen() : $("play").requestFullscreen();
+
+// ---- Başlangıç ----
+(async () => {
+  if (TOKEN) try { await api("/api/login", "POST", {}); showTools(); } catch (e) { TOKEN = ""; sessionStorage.removeItem("wt"); }
+  syncNav();
+  if (!QID) { // quiz bağlantısı yok: öğrenci bir şey göremez, öğretmen listeyi görür
+    TOKEN ? noQuiz() : showCard(`<h2>Quiz bağlantısı gerekli</h2><p>Öğretmeninden aldığın bağlantıyı aç.</p>`);
+    return;
+  }
+  await loadQuiz();
+  gate();
+})().catch(e => { showCard(`<h2>Yüklenemedi</h2><p class="err"></p>`); $("card").querySelector("p").textContent = e.message; });
+</script>
+</body>
+</html>

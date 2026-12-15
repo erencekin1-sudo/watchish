@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T00:00:00Z",
+  "title": "Design System: Watchish",
+  "extensions": {
+    "colorMeta": {
+      "ultramarine": { "role": "primary", "displayName": "Ultramarin Bant", "canonical": "#2347c5", "tonalRamp": ["#0d1b4f", "#142b80", "#1a38a3", "#2347c5", "#5873d6", "#8fa2e6", "#c5cef4", "#eaf0ff"] },
+      "unit-orange": { "role": "secondary", "displayName": "Turuncu Ünite", "canonical": "#ff8a1f", "tonalRamp": ["#5c2c00", "#8f4600", "#c26200", "#ff8a1f", "#ffa650", "#ffc085", "#ffe6cc", "#fff5ea"] },
+      "unit-green": { "role": "secondary", "displayName": "Orman Yeşili Ünite", "canonical": "#0b7a3a", "tonalRamp": ["#03290f", "#064d24", "#0b7a3a", "#2f9c58", "#63b983", "#9fd5b3", "#d6efdf", "#eef8f2"] },
+      "unit-rose": { "role": "secondary", "displayName": "Gül Pembe Ünite", "canonical": "#b8329e", "tonalRamp": ["#4a0f23", "#7e1b3d", "#a52652", "#b8329e", "#d96388", "#e79bb4", "#f4d9ee", "#fcedf2"] },
+      "unit-yellow": { "role": "secondary", "displayName": "Sarı Ünite", "canonical": "#ffc933", "tonalRamp": ["#5c4300", "#8f6900", "#c29200", "#ffc933", "#ffd662", "#ffe394", "#fff0c2", "#fff9e3"] },
+      "unit-violet": { "role": "secondary", "displayName": "Menekşe Ünite", "canonical": "#6d3fd1", "tonalRamp": ["#1f0f4a", "#37207f", "#512ca8", "#6d3fd1", "#9068e0", "#b59be9", "#e5dcf8", "#f4effc"] },
+      "correct": { "role": "tertiary", "displayName": "Doğru Yeşili", "canonical": "#0b7a3a", "tonalRamp": ["#03290f", "#064d24", "#0b7a3a", "#2f9c58", "#63b983", "#9fd5b3", "#e6f6ec", "#f4fbf7"] },
+      "wrong": { "role": "tertiary", "displayName": "Yanlış Kırmızısı", "canonical": "#c92a37", "tonalRamp": ["#4a0b11", "#7e1520", "#a61f2b", "#c92a37", "#da6069", "#e8979d", "#fff0f1", "#fff8f8"] },
+      "ink": { "role": "neutral", "displayName": "Mürekkep Lacivert", "canonical": "#14213d", "tonalRamp": ["#070c18", "#0d1527", "#14213d", "#3d4b6b", "#6c7a99", "#a0abc4", "#cfd8f5", "#eaf0ff"] },
+      "ground": { "role": "neutral", "displayName": "Menekşe-Mavi Zemin", "canonical": "#eaf0ff", "tonalRamp": ["#3d4b6b", "#6c7a99", "#9fb0e8", "#aebcf0", "#cfd8f5", "#dfe7ff", "#eaf0ff", "#ffffff"] }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Başlık bandındaki quiz adı." },
+      "title": { "displayName": "Title", "purpose": "Soru metni ve panel başlıkları." },
+      "body": { "displayName": "Body", "purpose": "Gövde ve girdiler." },
+      "option": { "displayName": "Option", "purpose": "Şık satırları." },
+      "label": { "displayName": "Label", "purpose": "Form etiketleri ve ikincil düğmeler." }
+    },
+    "shadows": [
+      { "name": "card", "value": "0 6px 18px rgba(0,0,0,.12)", "purpose": "Soru kartı, paneller, video sahnesi." },
+      { "name": "action", "value": "0 6px 14px rgba(0,0,0,.22)", "purpose": "Yalnızca büyük birincil Devam/Başla düğmesi." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(.16,1,.3,1)", "purpose": "Kart açılışı (300ms rise) ve sekme geçişi (250ms)." },
+      { "name": "state", "value": "150ms", "purpose": "Düğme, şık ve araç düğmesi hover/basış geçişleri; reduced-motion altında kapanır." }
+    ],
+    "breakpoints": [
+      { "name": "wide", "value": "720px" },
+      { "name": "container", "value": "792px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Header Band",
+      "kind": "nav",
+      "refersTo": "header-band",
+      "description": "Ultramarin başlık bandı, marka ve araç düğmeleri.",
+      "html": "<div class=\"ds-band\"><span class=\"ds-brand\">Watchish</span><button class=\"ds-tb\">Quizler</button><button class=\"ds-tb on\">Düzenle</button></div>",
+      "css": ".ds-band{background:#2347c5;color:#fff;border-radius:0 0 28px 28px;padding:14px 16px 26px;display:flex;align-items:center;gap:8px;font-family:Nunito,system-ui,sans-serif}.ds-brand{font-weight:900;font-size:20px;margin-right:auto}.ds-tb{min-height:44px;padding:0 14px;border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer;transition:background .15s}.ds-tb:hover{background:rgba(255,255,255,.28)}.ds-tb.on{background:#fff;color:#2347c5}.ds-tb:focus-visible{outline:3px solid #fff;outline-offset:3px}"
+    },
+    {
+      "name": "Unit Tabs",
+      "kind": "nav",
+      "refersTo": "unit-tab",
+      "description": "Gelecek soluk, biten dolu, şu anki dolu ve halkalı.",
+      "html": "<div class=\"ds-tabs\"><span class=\"ds-tab done\" style=\"--u:#ff8a1f;--t:#ffe6cc;--on:#14213d\">1</span><span class=\"ds-tab cur\" style=\"--u:#0b7a3a;--t:#d6efdf;--on:#fff\">2</span><span class=\"ds-tab\" style=\"--u:#b8329e;--t:#f4d9ee;--on:#fff\">3</span></div>",
+      "css": ".ds-tabs{display:flex;gap:8px;padding:18px 16px;font-family:Nunito,system-ui,sans-serif}.ds-tab{flex:1 1 0;max-width:96px;height:46px;border-radius:14px 14px 4px 4px;display:grid;place-items:center;font-weight:900;font-size:18px;background:var(--t);color:#14213d}.ds-tab.done{background:var(--u);color:var(--on)}.ds-tab.cur{background:var(--u);color:var(--on);outline:3px solid #14213d;outline-offset:3px}"
+    },
+    {
+      "name": "Question Card",
+      "kind": "card",
+      "refersTo": "question-card",
+      "description": "Ünite renginde çerçeveli soru kartı, numara rozeti ve şıklar.",
+      "html": "<div class=\"ds-card\"><h2><span class=\"ds-qn\">2</span>3 + 4 kaçtır?</h2><button class=\"ds-opt\"><span class=\"ds-badge\">A</span>6</button><button class=\"ds-opt ok\"><span class=\"ds-badge\">B</span>7</button><button class=\"ds-opt bad\"><span class=\"ds-badge\">C</span>8</button></div>",
+      "css": ".ds-card{--u:#0b7a3a;--on:#fff;--t:#d6efdf;background:#fff;border:3px solid var(--u);border-radius:22px;padding:20px 18px 18px;box-shadow:0 6px 18px rgba(0,0,0,.12);font-family:Nunito,system-ui,sans-serif;color:#14213d;display:grid;gap:10px}.ds-card h2{margin:0 0 6px;display:flex;gap:12px;font-size:24px;font-weight:900;line-height:1.25}.ds-qn{flex:none;width:38px;height:38px;border-radius:50%;background:var(--u);color:var(--on);display:grid;place-items:center;font-size:19px}.ds-opt{min-height:58px;display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;border:3px solid #cfd8f5;border-radius:16px;background:#fff;color:#14213d;font:inherit;font-weight:800;font-size:18px;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}.ds-opt:hover{border-color:var(--u);background:var(--t)}.ds-opt:active{transform:translateY(1px)}.ds-opt:focus-visible{outline:3px solid #14213d;outline-offset:3px}.ds-badge{flex:none;width:34px;height:34px;border-radius:50%;background:#eaf0ff;display:grid;place-items:center;font-weight:900;font-size:16px}.ds-opt.ok{border-color:#0b7a3a;background:#e6f6ec}.ds-opt.ok .ds-badge{background:#0b7a3a;color:#fff}.ds-opt.bad{border-color:#c92a37;background:#fff0f1}.ds-opt.bad .ds-badge{background:#c92a37;color:#fff}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Başla / Devam: soru kartının alt kenarındaki tam genişlik birincil eylem.",
+      "html": "<button class=\"ds-go\">Devam</button>",
+      "css": ".ds-go{width:100%;min-height:58px;padding:0 28px;border:0;border-radius:16px;background:#2347c5;color:#fff;font-family:Nunito,system-ui,sans-serif;font-weight:900;font-size:19px;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.22);transition:background .15s,transform .15s}.ds-go:hover{background:#1a38a3}.ds-go:active{transform:translateY(1px)}.ds-go:focus-visible{outline:3px solid #14213d;outline-offset:3px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Öğretmen paneli düğmesi, 44 px.",
+      "html": "<button class=\"ds-btn\">Yenile</button>",
+      "css": ".ds-btn{min-height:44px;padding:0 16px;border:2px solid #cfd8f5;border-radius:12px;background:#fff;color:#14213d;font-family:Nunito,system-ui,sans-serif;font-weight:800;font-size:15px;cursor:pointer;transition:background .15s,border-color .15s}.ds-btn:hover{background:#eaf0ff;border-color:#aebcf0}.ds-btn:focus-visible{outline:3px solid #14213d;outline-offset:3px}"
+    },
+    {
+      "name": "Danger Zone",
+      "kind": "custom",
+      "refersTo": "button-danger",
+      "description": "Yıkıcı eylem kesikli çizgiyle ayrılmış ayrı bölgede.",
+      "html": "<div class=\"ds-dz\"><button class=\"ds-danger\">Tüm sonuçları sil</button></div>",
+      "css": ".ds-dz{margin-top:28px;padding-top:18px;border-top:2px dashed #cfd8f5;display:flex;justify-content:flex-end}.ds-danger{min-height:44px;padding:0 16px;border:2px solid #f0b5ba;border-radius:12px;background:#fff;color:#c92a37;font-family:Nunito,system-ui,sans-serif;font-weight:800;font-size:15px;cursor:pointer;transition:background .15s,border-color .15s}.ds-danger:hover{background:#fff0f1;border-color:#c92a37}.ds-danger:focus-visible{outline:3px solid #14213d;outline-offset:3px}"
+    },
+    {
+      "name": "Panel with Field",
+      "kind": "input",
+      "refersTo": "panel",
+      "description": "Öğretmen paneli: beyaz kart, etiketli girdi.",
+      "html": "<section class=\"ds-panel\"><h2>Öğretmen girişi</h2><label for=\"ds-pw\">Şifre</label><input id=\"ds-pw\" type=\"password\"></section>",
+      "css": ".ds-panel{background:#fff;border:2px solid #cfd8f5;border-radius:22px;padding:20px 18px;box-shadow:0 6px 18px rgba(0,0,0,.12);font-family:Nunito,system-ui,sans-serif;color:#14213d}.ds-panel h2{margin:0 0 4px;font-size:22px;font-weight:900}.ds-panel label{display:block;margin:14px 0 6px;font-weight:800;font-size:15px;color:#3d4b6b}.ds-panel input{width:100%;min-height:48px;padding:10px 14px;border:2px solid #cfd8f5;border-radius:12px;background:#fff;color:#14213d;font:inherit;font-weight:700;font-size:17px}.ds-panel input:focus{outline:3px solid #2347c5;outline-offset:1px;border-color:#2347c5}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Ders Kitabı Üniteleri",
+    "overview": "Watchish bir ders kitabının üniteleri gibi çalışır: her soru kendi rengini alır, çocuk nerede olduğunu o renkten bilir. Zemin soğuk menekşe-mavi (#eaf0ff), kabuk altı yuvarlatılmış ultramarin bir başlık bandı, içerik beyaz yuvarlak köşeli kartlar. Yazı baştan sona Nunito'dur, 800 ve 900 ağırlıkta, kalın ve yuvarlak.",
+    "keyCharacteristics": [
+      "Beş renkli ünite döngüsü sekmeyi, sayı rozetini, kart çerçevesini ve hover tonunu sürer.",
+      "Ultramarin yalnızca kabuk ve birincil eylem rengidir; ünite renkleriyle yarışmaz.",
+      "Çizgi ikonlar tek ağırlıkta, 2.5 ve vurgu için 3.2 px.",
+      "Düz yüzeyler, tek yumuşak gölge, hareket kısa ve prefers-reduced-motion ile kapanır."
+    ],
+    "rules": [
+      { "name": "The Unit Colour Rule", "body": "Ünite rengi yalnızca o soruya aittir: sekme, numara rozeti, kart çerçevesi, şık hover tonu, soru satırı. Başka bir yere (kabuk, birincil düğme, panel) sızmaz.", "section": "colors" },
+      { "name": "The Meaning-Not-Decoration Rule", "body": "Yeşil ve kırmızı yalnızca doğru ve yanlış anlamı taşır; doğru/yanlış dönütü her zaman ikon rozetiyle (tik, çarpı) birlikte verilir, renk tek başına bilgi değildir.", "section": "colors" },
+      { "name": "The Weight-Is-Hierarchy Rule", "body": "Boyut aralığı dardır; ayrım 800/900 ağırlık ve renkle yapılır. Büyük harf, aralıklı küçük başlık (kicker) yoktur.", "section": "typography" },
+      { "name": "The One Soft Shadow Rule", "body": "Gölgeler yumuşak ve bulanıktır, sert ofsetli veya renkli gölge yoktur. Odak halkası gölge değil 3 px düz çizgidir.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do her soruya döngüdeki ünite rengini ver ve sekme, rozet, çerçeve ile hover tonunu aynı rengten sür (#ff8a1f, #0b7a3a, #b8329e, #ffc933, #6d3fd1).",
+      "Do her ünite rengi üzerinde belirtilen --on metin rengini kullan (turuncu ve sarıda mürekkep, diğerlerinde beyaz).",
+      "Do her etkileşimli hedefi en az 44 px yap; soru anındaki birincil eylem 58 px.",
+      "Do doğru ve yanlışı hem renk hem tik/çarpı ikonuyla göster.",
+      "Do yıkıcı eylemleri kesikli çizgiyle ayrılmış ayrı bölgeye koy.",
+      "Do prefers-reduced-motion altında tüm animasyonu kapat; odak halkası 3 px düz çizgi."
+    ],
+    "donts": [
+      "Don't ultramarini ünite rengi gibi kullanma ya da ünite rengini kabuğa (başlık, panel) taşıma.",
+      "Don't sert ofsetli, renkli veya çok katmanlı gölge ekleme; tek yumuşak gölge yeterli.",
+      "Don't ikinci bir yazı ailesi, harf aralıklı büyük harfli küçük başlık (kicker) veya sistem display yazısı ekleme.",
+      "Don't emoji ya da glif ikon kullanma; ikonlar tek çizgi ağırlıklı satır içi SVG'dir.",
+      "Don't öğrenci tarafında doğru cevabı ya da puan baskısı yaratan cezalandırıcı kırmızı ekranlar gösterme; yanlış dönüt öğretici kalır.",
+      "Don't 44 px altında dokunma hedefi ya da yalnızca renkle iletilen durum bırakma."
+    ]
+  }
+}
